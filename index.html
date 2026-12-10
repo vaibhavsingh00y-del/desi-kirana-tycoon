@@ -1,1 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apni Kirana Dukaan - Desi Tycoon</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: #1e1b18;
+      color: #2b2118;
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      touch-action: manipulation;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background: #fff8ee;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    }
+
+    /* Shop Awning Header */
+    .header {
+      background: repeating-linear-gradient(90deg, #d9381e 0 24px, #fff3e0 24px 48px);
+      padding-bottom: 8px;
+      border-bottom: 4px solid #8c2312;
+    }
+    .header-inner {
+      background: linear-gradient(135deg, #c62828, #e65100);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .shop-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .shop-stage { font-size: 11px; background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 2px; }
+    .cash-box {
+      background: #fff;
+      color: #1b5e20;
+      font-weight: 900;
+      font-size: 18px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Boost / Ad Bar */
+    .boost-bar {
+      background: #ffecb3;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ffd54f;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ad-btn {
+      background: linear-gradient(135deg, #2e7d32, #43a047);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .ad-btn:active { transform: scale(0.95); }
+    .ad-btn.active { background: #ef6c00; }
+
+    /* Main Content Area */
+    .content { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .tab-pane { display: none; flex-direction: column; gap: 10px; height: 100%; }
+    .tab-pane.active { display: flex; }
+
+    /* Customer Counter Area */
+    .counter-stage {
+      background: linear-gradient(180deg, #ffe0b2 0%, #ffcc80 65%, #8d6e63 65%, #6d4c41 100%);
+      border-radius: 16px;
+      padding: 12px;
+      position: relative;
+      min-height: 175px;
+      border: 2px solid #bcaaa4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .customer-row { display: flex; align-items: flex-start; gap: 10px; }
+    .avatar-box {
+      width: 68px;
+      height: 68px;
+      background: #fff;
+      border-radius: 50%;
+      border: 3px solid #e65100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+    .speech-bubble {
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 12px;
+      flex: 1;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      position: relative;
+    }
+    .cust-name { font-size: 12px; font-weight: 800; color: #d84315; }
+    .cust-dialogue { font-size: 13px; color: #333; margin: 2px 0 6px; line-height: 1.3; }
+    .order-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff3e0;
+      border: 1.5px solid #ff9800;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #bf360c;
+    }
+    .counter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .chhotu-badge {
+      background: rgba(0,0,0,0.35);
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+
+    /* Floating Cash Animation */
+    .float-cash {
+      position: absolute;
+      right: 20px;
+      top: 40px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #1b5e20;
+      text-shadow: 0 1px 3px #fff;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-45px) scale(1.25); }
+    }
+
+    /* Shelf Items Grid */
+    .section-label { font-size: 13px; font-weight: 800; color: #5d4037; }
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .item-card {
+      background: #fff;
+      border: 2px solid #ffe0b2;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.15s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    }
+    .item-card:active { transform: scale(0.95); }
+    .item-card.needed {
+      border-color: #2e7d32;
+      background: #e8f5e9;
+      box-shadow: 0 0 10px rgba(46,125,50,0.35);
+    }
+    .item-card.locked { opacity: 0.55; background: #f5f5f5; border-style: dashed; }
+    .item-emoji { font-size: 30px; }
+    .item-info { flex: 1; }
+    .item-name { font-size: 13px; font-weight: 800; }
+    .item-price { font-size: 12px; font-weight: 700; color: #2e7d32; }
+
+    /* Upgrades List */
+    .upgrade-card {
+      background: #fff;
+      border: 1.5px solid #ffe0b2;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .upg-title { font-size: 14px; font-weight: 800; }
+    .upg-desc { font-size: 12px; color: #666; margin-top: 2px; }
+    .buy-btn {
+      background: #e65100;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 85px;
+    }
+    .buy-btn:disabled { background: #bdbdbd; cursor: not-allowed; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: flex;
+      background: #fff;
+      border-top: 2px solid #ffe0b2;
+    }
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #795548;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active { color: #d84315; background: #fff3e0; }
+    .nav-icon { font-size: 18px; }
+
+    /* Modal Popup (Events & Offline Earnings) */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .modal-emoji { font-size: 48px; margin-bottom: 6px; }
+    .modal-title { font-size: 18px; font-weight: 900; color: #c62828; margin-bottom: 6px; }
+    .modal-text { font-size: 14px; color: #444; margin-bottom: 14px; line-height: 1.4; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+    .m-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .m-btn-primary { background: #2e7d32; color: #fff; }
+    .m-btn-secondary { background: #eeeeee; color: #333; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-inner">
+      <div>
+        <div class="shop-title">🏪 Apni Kirana Dukaan</div>
+        <div class="shop-stage" id="shopStage">Stage 1: Chhoti Gumti</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="cash-box" id="cashDisplay">₹0</div>
+        <button class="icon-btn" id="soundBtn" title="Sound & Voice">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boost / AdMob Hook Bar -->
+  <div class="boost-bar">
+    <span id="boostStatus">💰 Normal Kamai (1x)</span>
+    <button class="ad-btn" id="boostAdBtn">📺 2x Kamai (60s)</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- TAB 1: DUKAAN (PLAY) -->
+    <div class="tab-pane active" id="tab-play">
+      <div class="counter-stage" id="counterStage">
+        <div class="customer-row">
+          <div class="avatar-box" id="custAvatar">👨🏽</div>
+          <div class="speech-bubble">
+            <div class="cust-name" id="custName">Raju Bhaiya</div>
+            <div class="cust-dialogue" id="custDialogue">"Bhaiya, jaldi dena!"</div>
+            <div class="order-tag" id="orderTag">🍪 Parle-G x1</div>
+          </div>
+        </div>
+        <div class="counter-footer">
+          <span id="salesCount">Aaj ki Bikri: 0</span>
+          <span class="chhotu-badge" id="chhotuStatus">👦 Chhotu: Nahi Hired</span>
+        </div>
+      </div>
+
+      <div class="section-label">📦 Dukaan ka Samaan (Serve karne ke liye Tap karo)</div>
+      <div class="shelf-grid" id="shelfGrid"></div>
+    </div>
+
+    <!-- TAB 2: UPGRADES -->
+    <div class="tab-pane" id="tab-upgrades">
+      <div class="section-label">⚡ Staff & Dukaan Upgrades</div>
+      <div id="staffUpgrades"></div>
+      <div class="section-label" style="margin-top:6px;">🔓 Naya Samaan Unlock Karo</div>
+      <div id="itemUnlocks"></div>
+    </div>
+
+    <!-- TAB 3: DAILY BONUS -->
+    <div class="tab-pane" id="tab-daily">
+      <div class="upgrade-card" style="flex-direction:column; text-align:center; gap:8px;">
+        <div style="font-size:36px;">🎁</div>
+        <div class="upg-title">Daily Login Inaam</div>
+        <div class="upg-desc">Roz game kholo aur free cash pao!</div>
+        <button class="buy-btn" id="dailyClaimBtn" style="width:100%;">₹100 Claim Karo</button>
+      </div>
+      <div class="upgrade-card" style="flex-direction:column; text-align:center; gap:8px;">
+        <div style="font-size:36px;">📊</div>
+        <div class="upg-title">Dukaan ki Report</div>
+        <div class="upg-desc" id="statsText">Kul Kamai: ₹0 | Total Customers: 0</div>
+        <button class="m-btn m-btn-secondary" id="resetBtn" style="width:100%; margin-top:4px;">Progress Reset Karo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-play"><span class="nav-icon">🏪</span>Dukaan</button>
+    <button class="nav-btn" data-tab="tab-upgrades"><span class="nav-icon">⬆️</span>Upgrades</button>
+    <button class="nav-btn" data-tab="tab-daily"><span class="nav-icon">🎁</span>Bonus</button>
+  </div>
+
+  <!-- Modal for Desi Events / Offline Earnings -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-emoji" id="modalEmoji">👳🏽‍♂️</div>
+      <div class="modal-title" id="modalTitle">Sharma Ji Aaye Hain!</div>
+      <div class="modal-text" id="modalText">Message</div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= GAME DATA =================
+const ITEMS = [
+  { id: 'toffee', name: 'Toffee', emoji: '🍬', price: 5, unlockCost: 0 },
+  { id: 'parle', name: 'Parle-G', emoji: '🍪', price: 10, unlockCost: 0 },
+  { id: 'chips', name: 'Masala Chips', emoji: '🥔', price: 20, unlockCost: 60 },
+  { id: 'maggi', name: 'Desi Maggi', emoji: '🍜', price: 35, unlockCost: 180 },
+  { id: 'chai', name: 'Chai Patti', emoji: '☕', price: 60, unlockCost: 450 },
+  { id: 'colddrink', name: 'Cold Drink', emoji: '🥤', price: 90, unlockCost: 1000 },
+  { id: 'oil', name: 'Sarso Tel', emoji: '🧴', price: 180, unlockCost: 2500 },
+  { id: 'atta', name: 'Chakki Atta', emoji: '🌾', price: 350, unlockCost: 6000 }
+];
+
+const CUSTOMERS = [
+  { name: 'Raju Bhaiya', avatar: '👨🏽', voiceKey: 'raju', lines: ['Bhaiya, jaldi dena!', 'Chutta rakhna bhaiya!', 'Ek number dukaan hai!'] },
+  { name: 'Dhaniya Aunty', avatar: '👩🏽', voiceKey: 'aunty', lines: ['Bhaiya, 2 rupay ka dhaniya free dena!', 'Rate thoda kam lagao bhaiya!'] },
+  { name: 'Chintu', avatar: '👦🏽', voiceKey: 'chintu', lines: ['Uncle jaldi do, school late ho raha hai!', 'Mummy ne bheja hai uncle!'] },
+  { name: 'Sharma Ji', avatar: '👴🏽', voiceKey: 'sharmaji', lines: ['Beta, badhiya maal dena!', 'Are waah, dukaan chamka di!'] },
+  { name: 'Pinki Didi', avatar: '👩🏽‍🦱', voiceKey: 'pinki', lines: ['Bhaiya fresh packet dena!', 'UPI chalega na bhaiya?'] }
+];
+
+const STAGES = [
+  { minEarned: 0, title: 'Stage 1: Chhoti Gumti' },
+  { minEarned: 500, title: 'Stage 2: Mohalla Kirana' },
+  { minEarned: 3000, title: 'Stage 3: Mini Supermart' },
+  { minEarned: 15000, title: 'Stage 4: Desi Mega Mart' }
+];
+
+// ================= STATE =================
+let state = {
+  cash: 20,
+  totalEarned: 20,
+  sales: 0,
+  unlocked: ['toffee', 'parle'],
+  chhotuLevel: 0,
+  marginLevel: 0,
+  soundOn: true,
+  lastClaimDay: '',
+  lastSaved: Date.now()
+};
+
+let currentCustomer = null;
+let boostEndTime = 0;
+let chhotuTimer = null;
+let audioCtx = null;
+
+// ================= AUDIO & DESI VOICE ENGINE =================
+function playSFX(type) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'cash') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(1480, now + 0.12);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'upgrade') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.08);
+      osc.frequency.setValueAtTime(784, now + 0.16);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    }
+  } catch (e) {}
+}
+
+function playDesiVoice(voiceKey, fallbackHindiText) {
+  if (!state.soundOn) return;
+  // Step 1: Try custom MP3 from audio/ folder (e.g., audio/aunty.mp3)
+  const audio = new Audio(`audio/${voiceKey}.mp3`);
+  audio.volume = 0.9;
+  audio.play().catch(() => {
+    // Step 2: Fallback to Phone's Built-in Hindi Voice (Web Speech API)
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(fallbackHindiText);
+      msg.lang = 'hi-IN';
+      msg.rate = 1.05;
+      msg.pitch = voiceKey === 'chintu' ? 1.4 : (voiceKey === 'sharmaji' ? 0.85 : 1.05);
+      window.speechSynthesis.speak(msg);
+    }
+  });
+}
+
+// ================= SAVE / LOAD & OFFLINE EARNINGS =================
+function saveGame() {
+  state.lastSaved = Date.now();
+  localStorage.setItem('apni_kirana_v1', JSON.stringify(state));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem('apni_kirana_v1');
+  if (raw) {
+    try { state = { ...state, ...JSON.parse(raw) }; } catch (e) {}
+  }
+  // Check Offline Earnings (if Chhotu is hired and away > 1 minute)
+  const awaySecs = Math.floor((Date.now() - state.lastSaved) / 1000);
+  if (state.chhotuLevel > 0 && awaySecs >= 60) {
+    const cappedSecs = Math.min(awaySecs, 4 * 3600); // max 4 hours
+    const ratePerMin = state.chhotuLevel * 12 * (1 + state.marginLevel * 0.25);
+    const offlineCash = Math.floor((cappedSecs / 60) * ratePerMin);
+    if (offlineCash > 0) {
+      showModal(
+        '💰',
+        'Chhotu ne Kamai Ki!',
+        `Jab aap bahar the, Chhotu ne dukaan chalakar ₹${offlineCash} kamaye!`,
+        [
+          { text: `₹${offlineCash} Lo`, cls: 'm-btn-secondary', fn: () => { addCash(offlineCash); closeModal(); } },
+          { text: `📺 2x (₹${offlineCash * 2})`, cls: 'm-btn-primary', fn: () => { triggerRewardedAd(() => { addCash(offlineCash * 2); closeModal(); }); } }
+        ]
+      );
+    }
+  }
+}
+
+// ================= CORE GAMEPLAY =================
+function getMultiplier() {
+  const marginBonus = 1 + (state.marginLevel * 0.25);
+  const adBonus = Date.now() < boostEndTime ? 2 : 1;
+  return marginBonus * adBonus;
+}
+
+function getItemPrice(item) {
+  return Math.round(item.price * getMultiplier());
+}
+
+function addCash(amount) {
+  state.cash += amount;
+  state.totalEarned += amount;
+  showFloatCash(`+₹${amount}`);
+  updateUI();
+  saveGame();
+}
+
+function showFloatCash(text) {
+  const el = document.createElement('div');
+  el.className = 'float-cash';
+  el.textContent = text;
+  document.getElementById('counterStage').appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+function spawnCustomer() {
+  const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+  const itemId = state.unlocked[Math.floor(Math.random() * state.unlocked.length)];
+  const item = ITEMS.find(i => i.id === itemId);
+  const qty = Math.random() < 0.25 ? 2 : 1;
+  const line = cust.lines[Math.floor(Math.random() * cust.lines.length)];
+
+  currentCustomer = { ...cust, item, qty, line };
+  renderCustomer();
+
+  // Play Hindi voice ~35% of the time so it stays funny, not annoying
+  if (Math.random() < 0.35) {
+    playDesiVoice(cust.voiceKey, line);
+  }
+}
+
+function serveItem(itemId, byChhotu = false) {
+  if (!currentCustomer) return;
+  if (currentCustomer.item.id === itemId) {
+    const earned = getItemPrice(currentCustomer.item) * currentCustomer.qty;
+    state.sales += 1;
+    if (!byChhotu) playSFX('cash');
+    addCash(earned);
+
+    // Every 8 customers, trigger a funny Desi Event!
+    if (state.sales % 8 === 0) {
+      triggerDesiEvent();
+    } else {
+      spawnCustomer();
+    }
+  } else if (!byChhotu) {
+    playSFX('error');
+  }
+}
+
+// ================= FUNNY DESI EVENTS =================
+function triggerDesiEvent() {
+  if (Math.random() < 0.5) {
+    const udhaarAmt = Math.max(40, Math.round(state.totalEarned * 0.08));
+    playDesiVoice('sharmaji', 'Beta udhaar likh le, ek tareekh ko pakka de dunga!');
+    showModal(
+      '👴🏽',
+      'Udhaar Wale Sharma Ji!',
+      `"Beta ₹${udhaarAmt} ka samaan udhaar likh le, 1 tareekh ko double tip ke saath dunga!"`,
+      [
+        {
+          text: 'Udhaar Do (Risk)',
+          cls: 'm-btn-primary',
+          fn: () => {
+            closeModal();
+            if (Math.random() < 0.65) {
+              const reward = udhaarAmt * 2;
+              playSFX('upgrade');
+              addCash(reward);
+              alert(`Sharma Ji khush ho gaye! Turant ₹${reward} mil gaye! 🎉`);
+            } else {
+              playSFX('error');
+              alert('Sharma Ji bol kar nikal liye: "Agle mahine pakka beta!" 😅');
+            }
+            spawnCustomer();
+          }
+        },
+        {
+          text: 'Cash Chahiye!',
+          cls: 'm-btn-secondary',
+          fn: () => {
+            closeModal();
+            addCash(Math.round(udhaarAmt * 0.4));
+            spawnCustomer();
+          }
+        }
+      ]
+    );
+  } else {
+    playDesiVoice('aunty', 'Bhaiya do rupay ka dhaniya free de dena!');
+    showModal(
+      '👩🏽',
+      'Free Dhaniya Aunty!',
+      '"Bhaiya sabzi ke saath dhaniya free de do, poore mohalle me aapki tareef karungi!"',
+      [
+        {
+          text: 'Free De Do 🌿',
+          cls: 'm-btn-primary',
+          fn: () => {
+            closeModal();
+            boostEndTime = Math.max(boostEndTime, Date.now()) + 20000;
+            playSFX('upgrade');
+            alert('Aunty khush! 20 second ke liye 2x Kamai Rush shuru! 🔥');
+            spawnCustomer();
+            updateUI();
+          }
+        },
+        {
+          text: 'Mana Karo',
+          cls: 'm-btn-secondary',
+          fn: () => { closeModal(); spawnCustomer(); }
+        }
+      ]
+    );
+  }
+}
+
+// ================= ADMOB REWARDED HOOK =================
+// Jab Capacitor AdMob plugin add karenge, tab yahan real AdMob.showRewardVideoAd() aayega
+function triggerRewardedAd(onReward) {
+  showModal('📺', 'Rewarded Ad Chal Raha Hai...', 'Test Mode: 2 second me reward mil jayega...', []);
+  setTimeout(() => {
+    closeModal();
+    playSFX('upgrade');
+    onReward();
+  }, 2000);
+}
+
+// ================= CHHOTU AUTO-HELPER =================
+function setupChhotuLoop() {
+  if (chhotuTimer) clearInterval(chhotuTimer);
+  if (state.chhotuLevel <= 0) return;
+  const speedMs = Math.max(1100, 4500 - state.chhotuLevel * 600);
+  chhotuTimer = setInterval(() => {
+    const modalOpen = document.getElementById('modalOverlay').classList.contains('show');
+    if (!modalOpen && currentCustomer) {
+      serveItem(currentCustomer.item.id, true);
+    }
+  }, speedMs);
+}
+
+// ================= RENDERING UI =================
+function renderCustomer() {
+  if (!currentCustomer) return;
+  document.getElementById('custAvatar').textContent = currentCustomer.avatar;
+  document.getElementById('custName').textContent = currentCustomer.name;
+  document.getElementById('custDialogue').textContent = `"${currentCustomer.line}"`;
+  document.getElementById('orderTag').textContent = `${currentCustomer.item.emoji} ${currentCustomer.item.name} x${currentCustomer.qty}`;
+  renderShelf();
+}
+
+function renderShelf() {
+  const grid = document.getElementById('shelfGrid');
+  grid.innerHTML = '';
+  ITEMS.forEach(item => {
+    const unlocked = state.unlocked.includes(item.id);
+    const isNeeded = currentCustomer && currentCustomer.item.id === item.id;
+    const card = document.createElement('div');
+    card.className = `item-card ${!unlocked ? 'locked' : ''} ${isNeeded ? 'needed' : ''}`;
+    card.innerHTML = `
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-info">
+        <div class="item-name">${item.name}</div>
+        <div class="item-price">${unlocked ? '₹' + getItemPrice(item) : '🔒 ₹' + item.unlockCost}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      if (unlocked) serveItem(item.id);
+      else switchTab('tab-upgrades');
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderUpgrades() {
+  const chhotuCost = Math.round(120 * Math.pow(2.1, state.chhotuLevel));
+  const marginCost = Math.round(100 * Math.pow(2.0, state.marginLevel));
+
+  document.getElementById('staffUpgrades').innerHTML = `
+    <div class="upgrade-card">
+      <div>
+        <div class="upg-title">👦 Chhotu Helper (Lv ${state.chhotuLevel})</div>
+        <div class="upg-desc">Auto-serve karega + Offline kamai dega</div>
+      </div>
+      <button class="buy-btn" ${state.cash < chhotuCost ? 'disabled' : ''} onclick="buyChhotu(${chhotuCost})">₹${chhotuCost}</button>
+    </div>
+    <div class="upgrade-card" style="margin-top:8px;">
+      <div>
+        <div class="upg-title">📈 Dukaan Sajawat (Lv ${state.marginLevel})</div>
+        <div class="upg-desc">Har item par +25% zyada munafa</div>
+      </div>
+      <button class="buy-btn" ${state.cash < marginCost ? 'disabled' : ''} onclick="buyMargin(${marginCost})">₹${marginCost}</button>
+    </div>
+  `;
+
+  const unlocksDiv = document.getElementById('itemUnlocks');
+  unlocksDiv.innerHTML = '';
+  const lockedItems = ITEMS.filter(i => !state.unlocked.includes(i.id));
+  if (lockedItems.length === 0) {
+    unlocksDiv.innerHTML = '<div class="upgrade-card">🎉 Sabhi Desi items unlock ho chuke hain!</div>';
+  } else {
+    lockedItems.forEach(item => {
+      unlocksDiv.innerHTML += `
+        <div class="upgrade-card" style="margin-bottom:8px;">
+          <div>
+            <div class="upg-title">${item.emoji} ${item.name}</div>
+            <div class="upg-desc">Base Price: ₹${item.price}</div>
+          </div>
+          <button class="buy-btn" ${state.cash < item.unlockCost ? 'disabled' : ''} onclick="unlockItem('${item.id}')">₹${item.unlockCost}</button>
+        </div>
+      `;
+    });
+  }
+}
+
+function buyChhotu(cost) {
+  if (state.cash < cost) return;
+  state.cash -= cost;
+  state.chhotuLevel += 1;
+  playSFX('upgrade');
+  setupChhotuLoop();
+  updateUI();
+  saveGame();
+}
+
+function buyMargin(cost) {
+  if (state.cash < cost) return;
+  state.cash -= cost;
+  state.marginLevel += 1;
+  playSFX('upgrade');
+  updateUI();
+  saveGame();
+}
+
+function unlockItem(id) {
+  const item = ITEMS.find(i => i.id === id);
+  if (!item || state.cash < item.unlockCost) return;
+  state.cash -= item.unlockCost;
+  state.unlocked.push(id);
+  playSFX('upgrade');
+  updateUI();
+  saveGame();
+}
+
+function updateUI() {
+  document.getElementById('cashDisplay').textContent = `₹${state.cash.toLocaleString('en-IN')}`;
+  document.getElementById('salesCount').textContent = `Aaj ki Bikri: ${state.sales}`;
+  document.getElementById('chhotuStatus').textContent = state.chhotuLevel > 0 ? `👦 Chhotu Lv ${state.chhotuLevel} (Active)` : '👦 Chhotu: Nahi Hired';
+  document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+  document.getElementById('statsText').textContent = `Kul Kamai: ₹${state.totalEarned.toLocaleString('en-IN')} | Total Customers: ${state.sales}`;
+
+  let currentStage = STAGES[0].title;
+  STAGES.forEach(s => { if (state.totalEarned >= s.minEarned) currentStage = s.title; });
+  document.getElementById('shopStage').textContent = currentStage;
+
+  // Daily Claim check
+  const today = new Date().toDateString();
+  const claimBtn = document.getElementById('dailyClaimBtn');
+  if (state.lastClaimDay === today) {
+    claimBtn.disabled = true;
+    claimBtn.textContent = '✅ Aaj ka Bonus Mil Gaya';
+  } else {
+    claimBtn.disabled = false;
+    claimBtn.textContent = '🎁 ₹150 Daily Bonus Lo';
+  }
+
+  renderShelf();
+  renderUpgrades();
+}
+
+function showModal(emoji, title, text, buttons) {
+  document.getElementById('modalEmoji').textContent = emoji;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  const actions = document.getElementById('modalActions');
+  actions.innerHTML = '';
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = `m-btn ${b.cls}`;
+    btn.textContent = b.text;
+    btn.onclick = b.fn;
+    actions.appendChild(btn);
+  });
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+}
+
+// ================= EVENTS & TIMERS =================
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
+});
+
+document.getElementById('soundBtn').onclick = () => {
+  state.soundOn = !state.soundOn;
+  updateUI();
+  saveGame();
+};
+
+document.getElementById('boostAdBtn').onclick = () => {
+  triggerRewardedAd(() => {
+    boostEndTime = Date.now() + 60000;
+    updateUI();
+  });
+};
+
+document.getElementById('dailyClaimBtn').onclick = () => {
+  const today = new Date().toDateString();
+  if (state.lastClaimDay === today) return;
+  state.lastClaimDay = today;
+  playSFX('upgrade');
+  addCash(150);
+};
+
+document.getElementById('resetBtn').onclick = () => {
+  if (confirm('Kya pakka poora game reset karna hai?')) {
+    localStorage.removeItem('apni_kirana_v1');
+    location.reload();
+  }
+};
+
+// Boost countdown timer
+setInterval(() => {
+  const rem = Math.ceil((boostEndTime - Date.now()) / 1000);
+  const statusEl = document.getElementById('boostStatus');
+  const btnEl = document.getElementById('boostAdBtn');
+  if (rem > 0) {
+    statusEl.textContent = `🔥 2x KAMAI ACTIVE (${rem}s)`;
+    btnEl.classList.add('active');
+  } else {
+    statusEl.textContent = `💰 Normal Kamai (${(1 + state.marginLevel * 0.25).toFixed(2)}x)`;
+    btnEl.classList.remove('active');
+  }
+}, 500);
+
+// Init
+loadGame();
+setupChhotuLoop();
+spawnCustomer();
+updateUI();
+</script>
+</body>
+</html>
 
