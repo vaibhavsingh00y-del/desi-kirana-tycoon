@@ -3,873 +3,1457 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Apni Kirana Dukaan - Desi Tycoon</title>
+  <title>Apni Kirana Dukaan 2.5D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
-      font-family: 'Segoe UI', Roboto, sans-serif;
-      background: #1e1b18;
-      color: #2b2118;
+      font-family: 'Baloo 2', 'Segoe UI', sans-serif;
+      background: #140f0c;
       display: flex;
       justify-content: center;
-      min-height: 100dvh;
+      height: 100dvh;
+      overflow: hidden;
       touch-action: manipulation;
     }
-    .app {
+    .game-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       height: 100dvh;
-      background: #fff8ee;
+      background: #2c1810;
+      position: relative;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      position: relative;
-      box-shadow: 0 0 25px rgba(0,0,0,0.4);
+      box-shadow: 0 0 40px rgba(0,0,0,0.75);
     }
 
-    /* Shop Awning Header */
-    .header {
-      background: repeating-linear-gradient(90deg, #d9381e 0 24px, #fff3e0 24px 48px);
-      padding-bottom: 8px;
-      border-bottom: 4px solid #8c2312;
+    /* Live Admin Notice Ticker */
+    .live-ticker {
+      display: none;
+      background: linear-gradient(90deg, #ff6f00, #d84315);
+      color: #fffde7;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 8px;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid #ffd54f;
+      z-index: 25;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
     }
-    .header-inner {
-      background: linear-gradient(135deg, #c62828, #e65100);
+    .live-ticker.show { display: block; }
+
+    /* Top Floating Game HUD */
+    .hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      transition: top 0.2s;
+    }
+    .hud-top.shifted { top: 30px; }
+    .hud-pill {
+      pointer-events: auto;
+      background: linear-gradient(180deg, #3e2723 0%, #26140f 100%);
+      border: 2.5px solid #ffb300;
+      border-radius: 18px;
+      padding: 4px 10px;
+      color: #fff;
+      box-shadow: 0 4px 0 #1a0c08, 0 6px 14px rgba(0,0,0,0.45);
+    }
+    .shop-meta { display: flex; flex-direction: column; max-width: 54%; }
+    .shop-name {
+      font-size: 14px;
+      line-height: 1.1;
+      color: #ffecb3;
+      text-shadow: 0 2px 0 #000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .stage-tag {
+      font-size: 10px;
+      background: #e65100;
+      padding: 0 6px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 800;
+    }
+    .xp-track {
+      flex: 1;
+      min-width: 55px;
+      height: 7px;
+      background: #1a0c08;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #6d4c41;
+    }
+    .xp-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #ffd54f, #76ff03);
+      transition: width 0.3s;
+    }
+
+    .hud-right { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+    .cash-pill {
+      background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%);
+      border: 2.5px solid #c5e1a5;
+      border-radius: 20px;
+      padding: 4px 12px 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 0 #0d3310, 0 5px 12px rgba(0,0,0,0.4);
+    }
+    .coin-icon {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff59d, #ffb300 65%, #e65100);
+      border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: #5d2900;
+    }
+    .cash-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+    }
+    .round-hud-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid #ffe082;
+      background: linear-gradient(180deg, #ff8f00, #e65100);
+      color: #fff;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #8d2900;
+    }
+    .round-hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8d2900; }
+
+    /* 2.5D Canvas Viewport */
+    .stage-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 46%;
+      background: #f5d6a7;
+      overflow: hidden;
+    }
+    #shopCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating Dialogue Toast on Canvas */
+    .dialogue-toast {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      background: rgba(34, 18, 12, 0.88);
+      border: 2px solid #ffb74d;
+      border-radius: 14px;
+      padding: 5px 12px;
+      color: #fff8e1;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+    .toast-speaker { color: #ffd54f; font-weight: 800; }
+    .boost-pill-mini {
+      background: linear-gradient(180deg, #ff6d00, #dd2c00);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+      border: 1px solid #ffe082;
+    }
+
+    /* Wooden 2.5D Serve Tray (Bottom Game Panel) */
+    .serve-deck {
+      background: linear-gradient(180deg, #5d3a24 0%, #3e2214 100%);
+      border-top: 4px solid #ffb300;
+      padding: 8px 8px 6px;
+      box-shadow: 0 -6px 18px rgba(0,0,0,0.45);
+      z-index: 15;
+    }
+    .tray-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .prod-btn {
+      background: linear-gradient(180deg, #fff8e7 0%, #f3d5a5 100%);
+      border: 2.5px solid #8d5524;
+      border-bottom: 5px solid #5d3212;
+      border-radius: 14px;
+      padding: 5px 3px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s;
+    }
+    .prod-btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .prod-btn.needed {
+      background: linear-gradient(180deg, #fffde7 0%, #c5e1a5 100%);
+      border-color: #2e7d32;
+      border-bottom-color: #1b5e20;
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 6px #76ff03; transform: scale(1); }
+      to { box-shadow: 0 0 16px #ffd600; transform: scale(1.04); }
+    }
+    .prod-btn.locked {
+      background: linear-gradient(180deg, #4e342e, #3e2723);
+      border-color: #6d4c41;
+      border-bottom-color: #261612;
+      opacity: 0.78;
+    }
+    .prod-svg { width: 34px; height: 34px; }
+    .prod-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #3e2723;
+      line-height: 1.05;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .prod-btn.locked .prod-name { color: #d7ccc8; }
+    .prod-price {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1b5e20;
+      background: rgba(255,255,255,0.7);
+      padding: 0 5px;
+      border-radius: 6px;
+      margin-top: 1px;
+    }
+    .prod-btn.locked .prod-price { color: #ffcc80; background: rgba(0,0,0,0.35); }
+    .order-arrow {
+      display: none;
+      position: absolute;
+      top: -10px;
+      background: #ff1744;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+    .prod-btn.needed .order-arrow { display: block; }
+
+    /* Bottom Arcade Action Dock */
+    .action-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .dock-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 7px 4px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.35);
+    }
+    .dock-btn:active { transform: translateY(2px); }
+    .btn-upg {
+      background: linear-gradient(180deg, #ff9800, #e65100);
+      border: 2px solid #ffe082;
+      border-bottom: 4px solid #993300;
+    }
+    .btn-ad {
+      background: linear-gradient(180deg, #66bb6a, #2e7d32);
+      border: 2px solid #c8e6c9;
+      border-bottom: 4px solid #144d18;
+    }
+    .btn-ad.active {
+      background: linear-gradient(180deg, #ab47bc, #6a1b9a);
+      border-color: #f3e5f5;
+      border-bottom-color: #38006b;
+    }
+    .btn-bonus {
+      background: linear-gradient(180deg, #29b6f6, #0277bd);
+      border: 2px solid #b3e5fc;
+      border-bottom: 4px solid #01436d;
+    }
+
+    /* Glossy Game Modals */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 8, 4, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.show { display: flex; }
+    .game-modal {
+      width: 100%;
+      max-height: 82dvh;
+      background: linear-gradient(180deg, #fff6e5 0%, #ffe0b2 100%);
+      border: 4px solid #8d491c;
+      border-radius: 22px;
+      box-shadow: 0 10px 0 #4a230b, 0 18px 40px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-hdr {
+      background: linear-gradient(180deg, #e65100, #bf360c);
       color: #fff;
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 3px solid #ffd54f;
     }
-    .shop-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
-    .shop-stage { font-size: 11px; background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 2px; }
-    .cash-box {
-      background: #fff;
-      color: #1b5e20;
-      font-weight: 900;
-      font-size: 18px;
-      padding: 5px 12px;
-      border-radius: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-    }
-    .icon-btn {
-      background: rgba(255,255,255,0.2);
-      border: none;
-      color: #fff;
-      font-size: 18px;
-      width: 34px;
-      height: 34px;
+    .modal-hdr h3 { font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,0.4); }
+    .close-x {
+      width: 30px; height: 30px;
       border-radius: 50%;
-      cursor: pointer;
-    }
-
-    /* Boost / Ad Bar */
-    .boost-bar {
-      background: #ffecb3;
-      padding: 6px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #ffd54f;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .ad-btn {
-      background: linear-gradient(135deg, #2e7d32, #43a047);
+      border: 2px solid #fff;
+      background: #c62828;
       color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 16px;
-      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     }
-    .ad-btn:active { transform: scale(0.95); }
-    .ad-btn.active { background: #ef6c00; }
-
-    /* Main Content Area */
-    .content { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
-    .tab-pane { display: none; flex-direction: column; gap: 10px; height: 100%; }
-    .tab-pane.active { display: flex; }
-
-    /* Customer Counter Area */
-    .counter-stage {
-      background: linear-gradient(180deg, #ffe0b2 0%, #ffcc80 65%, #8d6e63 65%, #6d4c41 100%);
-      border-radius: 16px;
+    .modal-body {
       padding: 12px;
-      position: relative;
-      min-height: 175px;
-      border: 2px solid #bcaaa4;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-    }
-    .customer-row { display: flex; align-items: flex-start; gap: 10px; }
-    .avatar-box {
-      width: 68px;
-      height: 68px;
-      background: #fff;
-      border-radius: 50%;
-      border: 3px solid #e65100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 38px;
-      flex-shrink: 0;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
-    }
-    .speech-bubble {
-      background: #fff;
-      border-radius: 14px;
-      padding: 8px 12px;
-      flex: 1;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
-      position: relative;
-    }
-    .cust-name { font-size: 12px; font-weight: 800; color: #d84315; }
-    .cust-dialogue { font-size: 13px; color: #333; margin: 2px 0 6px; line-height: 1.3; }
-    .order-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff3e0;
-      border: 1.5px solid #ff9800;
-      padding: 4px 10px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      color: #bf360c;
-    }
-    .counter-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 8px;
-    }
-    .chhotu-badge {
-      background: rgba(0,0,0,0.35);
-      padding: 3px 9px;
-      border-radius: 12px;
-    }
-
-    /* Floating Cash Animation */
-    .float-cash {
-      position: absolute;
-      right: 20px;
-      top: 40px;
-      font-size: 20px;
-      font-weight: 900;
-      color: #1b5e20;
-      text-shadow: 0 1px 3px #fff;
-      pointer-events: none;
-      animation: floatUp 0.9s ease-out forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-45px) scale(1.25); }
-    }
-
-    /* Shelf Items Grid */
-    .section-label { font-size: 13px; font-weight: 800; color: #5d4037; }
-    .shelf-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
-    .item-card {
+    .upg-row {
       background: #fff;
-      border: 2px solid #ffe0b2;
+      border: 2px solid #e0a96d;
+      border-bottom: 4px solid #c48b4f;
       border-radius: 14px;
       padding: 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: transform 0.08s, border-color 0.15s;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-    }
-    .item-card:active { transform: scale(0.95); }
-    .item-card.needed {
-      border-color: #2e7d32;
-      background: #e8f5e9;
-      box-shadow: 0 0 10px rgba(46,125,50,0.35);
-    }
-    .item-card.locked { opacity: 0.55; background: #f5f5f5; border-style: dashed; }
-    .item-emoji { font-size: 30px; }
-    .item-info { flex: 1; }
-    .item-name { font-size: 13px; font-weight: 800; }
-    .item-price { font-size: 12px; font-weight: 700; color: #2e7d32; }
-
-    /* Upgrades List */
-    .upgrade-card {
-      background: #fff;
-      border: 1.5px solid #ffe0b2;
-      border-radius: 14px;
-      padding: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    .upg-title { font-size: 14px; font-weight: 800; }
-    .upg-desc { font-size: 12px; color: #666; margin-top: 2px; }
-    .buy-btn {
-      background: #e65100;
+    .upg-name { font-size: 14px; font-weight: 800; color: #3e2723; }
+    .upg-sub { font-size: 11.5px; color: #6d4c41; line-height: 1.2; }
+    .buy-3d {
+      background: linear-gradient(180deg, #43a047, #2e7d32);
       color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 10px;
+      border: 2px solid #a5d6a7;
+      border-bottom: 4px solid #1b5e20;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-family: inherit;
       font-weight: 800;
       font-size: 13px;
       cursor: pointer;
-      min-width: 85px;
+      min-width: 82px;
     }
-    .buy-btn:disabled { background: #bdbdbd; cursor: not-allowed; }
+    .buy-3d:disabled {
+      background: #9e9e9e;
+      border-color: #cfd8dc;
+      border-bottom-color: #616161;
+      cursor: not-allowed;
+    }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      display: flex;
-      background: #fff;
-      border-top: 2px solid #ffe0b2;
-    }
-    .nav-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 10px 4px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #795548;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .nav-btn.active { color: #d84315; background: #fff3e0; }
-    .nav-icon { font-size: 18px; }
-
-    /* Modal Popup (Events & Offline Earnings) */
-    .modal-overlay {
+    /* Maintenance Overlay (Admin Controlled) */
+    .maint-screen {
       position: absolute;
       inset: 0;
-      background: rgba(0,0,0,0.65);
+      background: rgba(20, 12, 8, 0.96);
+      z-index: 100;
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .modal-overlay.show { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 18px;
-      padding: 18px;
-      width: 100%;
-      max-width: 340px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      padding: 24px;
+      color: #fff;
     }
-    .modal-emoji { font-size: 48px; margin-bottom: 6px; }
-    .modal-title { font-size: 18px; font-weight: 900; color: #c62828; margin-bottom: 6px; }
-    .modal-text { font-size: 14px; color: #444; margin-bottom: 14px; line-height: 1.4; }
-    .modal-actions { display: flex; gap: 10px; justify-content: center; }
-    .m-btn {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .m-btn-primary { background: #2e7d32; color: #fff; }
-    .m-btn-secondary { background: #eeeeee; color: #333; }
+    .maint-screen.show { display: flex; }
   </style>
 </head>
 <body>
-<div class="app">
-  <!-- Header -->
-  <div class="header">
-    <div class="header-inner">
-      <div>
-        <div class="shop-title">🏪 Apni Kirana Dukaan</div>
-        <div class="shop-stage" id="shopStage">Stage 1: Chhoti Gumti</div>
+<div class="game-shell">
+  <!-- Admin Live Announcement -->
+  <div class="live-ticker" id="liveTicker"></div>
+
+  <!-- Top Floating HUD -->
+  <div class="hud-top" id="hudTop">
+    <div class="hud-pill shop-meta">
+      <div class="shop-name" id="shopTitleHud">Apni Kirana Dukaan</div>
+      <div class="stage-row">
+        <span class="stage-tag" id="stageTag">Lv 1</span>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div class="cash-box" id="cashDisplay">₹0</div>
-        <button class="icon-btn" id="soundBtn" title="Sound & Voice">🔊</button>
+    </div>
+    <div class="hud-right">
+      <div class="cash-pill">
+        <div class="coin-icon">₹</div>
+        <div class="cash-val" id="cashHud">0</div>
       </div>
+      <button class="round-hud-btn" id="soundBtn">🔊</button>
     </div>
   </div>
 
-  <!-- Boost / AdMob Hook Bar -->
-  <div class="boost-bar">
-    <span id="boostStatus">💰 Normal Kamai (1x)</span>
-    <button class="ad-btn" id="boostAdBtn">📺 2x Kamai (60s)</button>
-  </div>
-
-  <!-- Main Content -->
-  <div class="content">
-    <!-- TAB 1: DUKAAN (PLAY) -->
-    <div class="tab-pane active" id="tab-play">
-      <div class="counter-stage" id="counterStage">
-        <div class="customer-row">
-          <div class="avatar-box" id="custAvatar">👨🏽</div>
-          <div class="speech-bubble">
-            <div class="cust-name" id="custName">Raju Bhaiya</div>
-            <div class="cust-dialogue" id="custDialogue">"Bhaiya, jaldi dena!"</div>
-            <div class="order-tag" id="orderTag">🍪 Parle-G x1</div>
-          </div>
-        </div>
-        <div class="counter-footer">
-          <span id="salesCount">Aaj ki Bikri: 0</span>
-          <span class="chhotu-badge" id="chhotuStatus">👦 Chhotu: Nahi Hired</span>
-        </div>
-      </div>
-
-      <div class="section-label">📦 Dukaan ka Samaan (Serve karne ke liye Tap karo)</div>
-      <div class="shelf-grid" id="shelfGrid"></div>
-    </div>
-
-    <!-- TAB 2: UPGRADES -->
-    <div class="tab-pane" id="tab-upgrades">
-      <div class="section-label">⚡ Staff & Dukaan Upgrades</div>
-      <div id="staffUpgrades"></div>
-      <div class="section-label" style="margin-top:6px;">🔓 Naya Samaan Unlock Karo</div>
-      <div id="itemUnlocks"></div>
-    </div>
-
-    <!-- TAB 3: DAILY BONUS -->
-    <div class="tab-pane" id="tab-daily">
-      <div class="upgrade-card" style="flex-direction:column; text-align:center; gap:8px;">
-        <div style="font-size:36px;">🎁</div>
-        <div class="upg-title">Daily Login Inaam</div>
-        <div class="upg-desc">Roz game kholo aur free cash pao!</div>
-        <button class="buy-btn" id="dailyClaimBtn" style="width:100%;">₹100 Claim Karo</button>
-      </div>
-      <div class="upgrade-card" style="flex-direction:column; text-align:center; gap:8px;">
-        <div style="font-size:36px;">📊</div>
-        <div class="upg-title">Dukaan ki Report</div>
-        <div class="upg-desc" id="statsText">Kul Kamai: ₹0 | Total Customers: 0</div>
-        <button class="m-btn m-btn-secondary" id="resetBtn" style="width:100%; margin-top:4px;">Progress Reset Karo</button>
-      </div>
+  <!-- 2.5D Isometric/Perspective Shop Canvas -->
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="shopCanvas"></canvas>
+    <div class="dialogue-toast" id="dialogueToast">
+      <div><span class="toast-speaker" id="toastSpeaker">Raju Bhaiya:</span> <span id="toastLine">"Bhaiya jaldi dena!"</span></div>
+      <span class="boost-pill-mini" id="multBadge">1x</span>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" data-tab="tab-play"><span class="nav-icon">🏪</span>Dukaan</button>
-    <button class="nav-btn" data-tab="tab-upgrades"><span class="nav-icon">⬆️</span>Upgrades</button>
-    <button class="nav-btn" data-tab="tab-daily"><span class="nav-icon">🎁</span>Bonus</button>
+  <!-- Bottom Tactile Wooden Tray + Arcade Dock -->
+  <div class="serve-deck">
+    <div class="tray-grid" id="trayGrid"></div>
+    <div class="action-dock">
+      <button class="dock-btn btn-upg" id="openUpgBtn">⬆️ UPGRADES</button>
+      <button class="dock-btn btn-ad" id="boostBtn">📺 2x BOOST</button>
+      <button class="dock-btn btn-bonus" id="openBonusBtn">🎁 BONUS</button>
+    </div>
   </div>
 
-  <!-- Modal for Desi Events / Offline Earnings -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-box">
-      <div class="modal-emoji" id="modalEmoji">👳🏽‍♂️</div>
-      <div class="modal-title" id="modalTitle">Sharma Ji Aaye Hain!</div>
-      <div class="modal-text" id="modalText">Message</div>
-      <div class="modal-actions" id="modalActions"></div>
+  <!-- Modal Popup (Upgrades / Bonus / Events) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="game-modal">
+      <div class="modal-hdr">
+        <h3 id="modalTitle">Upgrades</h3>
+        <button class="close-x" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
+  </div>
+
+  <!-- Admin Maintenance Lock Screen -->
+  <div class="maint-screen" id="maintScreen">
+    <div style="font-size:54px; margin-bottom:10px;">🛠️</div>
+    <h2 style="color:#ffd54f; margin-bottom:8px;">Dukaan Thodi Der Band Hai!</h2>
+    <p id="maintMsg" style="color:#ffe0b2; font-size:15px; max-width:300px;">Naya update aa raha hai, thodi der baad wapas aaiye.</p>
   </div>
 </div>
 
 <script>
-// ================= GAME DATA =================
+// ================= LIVE ADMIN CONFIG SETUP =================
+// Agar aapne free Firebase Realtime DB banaya hai, toh uska URL yahan daalein:
+// Example: "https://apni-kirana-default-rtdb.asia-southeast1.firebasedatabase.app"
+const FIREBASE_DB_URL = "";
+
+let liveConfig = {
+  shopTitle: "Apni Kirana Dukaan",
+  announcement: "",
+  globalMultiplier: 1,
+  festivalMode: false,
+  dailyBonusAmount: 200,
+  adsEnabled: true,
+  maintenanceMode: false,
+  maintenanceMessage: "Dukaan me naya maal aa raha hai! 10 minute baad aayein."
+};
+
+async function fetchLiveConfig() {
+  try {
+    const url = FIREBASE_DB_URL
+      ? `${FIREBASE_DB_URL.replace(/\/$/, '')}/liveConfig.json`
+      : `./config.json?t=${Date.now()}`;
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      liveConfig = { ...liveConfig, ...data };
+      applyLiveConfig();
+    }
+  } catch (e) {}
+}
+
+function applyLiveConfig() {
+  document.getElementById('shopTitleHud').textContent = liveConfig.shopTitle || "Apni Kirana Dukaan";
+  const ticker = document.getElementById('liveTicker');
+  const hudTop = document.getElementById('hudTop');
+  if (liveConfig.announcement && liveConfig.announcement.trim() !== "") {
+    ticker.textContent = liveConfig.announcement;
+    ticker.classList.add('show');
+    hudTop.classList.add('shifted');
+  } else {
+    ticker.classList.remove('show');
+    hudTop.classList.remove('shifted');
+  }
+  const maint = document.getElementById('maintScreen');
+  if (liveConfig.maintenanceMode) {
+    document.getElementById('maintMsg').textContent = liveConfig.maintenanceMessage;
+    maint.classList.add('show');
+  } else {
+    maint.classList.remove('show');
+  }
+  document.getElementById('boostBtn').style.opacity = liveConfig.adsEnabled ? "1" : "0.5";
+  updateHud();
+}
+
+// ================= CUSTOM VECTOR SVG PRODUCT ART =================
+const ITEM_SVGS = {
+  toffee: `<svg viewBox="0 0 64 64"><path d="M10 22 L20 32 L10 42 Z" fill="#ff5252"/><path d="M54 22 L44 32 L54 42 Z" fill="#ff5252"/><rect x="18" y="18" width="28" height="28" rx="12" fill="#ff1744" stroke="#b71c1c" stroke-width="3"/><path d="M24 22 Q32 32 24 42" stroke="#ffeb3b" stroke-width="4" fill="none"/><path d="M36 22 Q44 32 36 42" stroke="#ffeb3b" stroke-width="4" fill="none"/></svg>`,
+  parle: `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="6" fill="#ffca28" stroke="#e65100" stroke-width="3"/><rect x="14" y="18" width="36" height="14" rx="3" fill="#fff8e1"/><rect x="14" y="34" width="36" height="10" rx="2" fill="#d84315"/><circle cx="24" cy="25" r="3" fill="#8d491c"/><circle cx="32" cy="25" r="3" fill="#8d491c"/><circle cx="40" cy="25" r="3" fill="#8d491c"/></svg>`,
+  chips: `<svg viewBox="0 0 64 64"><path d="M14 12 L50 12 L46 52 L18 52 Z" fill="#1e88e5" stroke="#0d47a1" stroke-width="3"/><path d="M14 12 L50 12 L49 18 L15 18 Z" fill="#ffd600"/><circle cx="32" cy="34" r="11" fill="#ffca28" stroke="#e65100" stroke-width="2.5"/><path d="M25 34 Q32 27 39 34" stroke="#d84315" stroke-width="2.5" fill="none"/></svg>`,
+  maggi: `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="5" fill="#ffd600" stroke="#c62828" stroke-width="3"/><path d="M18 22 H46 V34 H18 Z" fill="#d50000" rx="3"/><path d="M18 41 Q25 36 32 41 T46 41" stroke="#f57f17" stroke-width="3.5" fill="none"/></svg>`,
+  chai: `<svg viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="38" rx="5" fill="#2e7d32" stroke="#1b5e20" stroke-width="3"/><rect x="14" y="10" width="36" height="8" rx="3" fill="#ffb300" stroke="#e65100" stroke-width="2.5"/><circle cx="32" cy="36" r="9" fill="#fff8e1"/><path d="M28 36 Q32 30 36 36 Q32 42 28 36 Z" fill="#43a047"/></svg>`,
+  colddrink: `<svg viewBox="0 0 64 64"><path d="M25 10 H39 V18 L44 28 V52 Q44 56 38 56 H26 Q20 56 20 52 V28 L25 18 Z" fill="#212121" stroke="#000" stroke-width="2.5"/><rect x="20" y="30" width="24" height="12" fill="#e53935"/><rect x="24" y="7" width="16" height="5" rx="2" fill="#e53935"/><path d="M25 26 V46" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linecap="round"/></svg>`,
+  oil: `<svg viewBox="0 0 64 64"><rect x="18" y="20" width="28" height="34" rx="7" fill="#ffb300" stroke="#bf360c" stroke-width="3"/><rect x="25" y="10" width="14" height="10" rx="2" fill="#d84315"/><rect x="21" y="30" width="22" height="14" rx="2" fill="#fffde7"/><circle cx="32" cy="37" r="4" fill="#ff6f00"/></svg>`,
+  atta: `<svg viewBox="0 0 64 64"><path d="M16 18 Q32 12 48 18 L52 50 Q32 56 12 50 Z" fill="#d7ccc8" stroke="#6d4c41" stroke-width="3"/><path d="M22 14 L42 14 L38 20 L26 20 Z" fill="#a1887f" stroke="#5d4037" stroke-width="2"/><rect x="18" y="28" width="28" height="14" rx="3" fill="#ef6c00"/><path d="M24 35 H40" stroke="#fff8e1" stroke-width="3" stroke-linecap="round"/></svg>`
+};
+
 const ITEMS = [
-  { id: 'toffee', name: 'Toffee', emoji: '🍬', price: 5, unlockCost: 0 },
-  { id: 'parle', name: 'Parle-G', emoji: '🍪', price: 10, unlockCost: 0 },
-  { id: 'chips', name: 'Masala Chips', emoji: '🥔', price: 20, unlockCost: 60 },
-  { id: 'maggi', name: 'Desi Maggi', emoji: '🍜', price: 35, unlockCost: 180 },
-  { id: 'chai', name: 'Chai Patti', emoji: '☕', price: 60, unlockCost: 450 },
-  { id: 'colddrink', name: 'Cold Drink', emoji: '🥤', price: 90, unlockCost: 1000 },
-  { id: 'oil', name: 'Sarso Tel', emoji: '🧴', price: 180, unlockCost: 2500 },
-  { id: 'atta', name: 'Chakki Atta', emoji: '🌾', price: 350, unlockCost: 6000 }
+  { id: 'toffee', name: 'Toffee', price: 5, unlockCost: 0, color: '#ff1744' },
+  { id: 'parle', name: 'Parle-G', price: 12, unlockCost: 0, color: '#ffca28' },
+  { id: 'chips', name: 'Chips', price: 25, unlockCost: 70, color: '#1e88e5' },
+  { id: 'maggi', name: 'Maggi', price: 45, unlockCost: 220, color: '#ffd600' },
+  { id: 'chai', name: 'Chai Patti', price: 80, unlockCost: 550, color: '#2e7d32' },
+  { id: 'colddrink', name: 'Cold Drink', price: 130, unlockCost: 1200, color: '#e53935' },
+  { id: 'oil', name: 'Sarso Tel', price: 240, unlockCost: 2800, color: '#ff8f00' },
+  { id: 'atta', name: 'Atta Bag', price: 450, unlockCost: 6500, color: '#a1887f' }
 ];
 
 const CUSTOMERS = [
-  { name: 'Raju Bhaiya', avatar: '👨🏽', voiceKey: 'raju', lines: ['Bhaiya, jaldi dena!', 'Chutta rakhna bhaiya!', 'Ek number dukaan hai!'] },
-  { name: 'Dhaniya Aunty', avatar: '👩🏽', voiceKey: 'aunty', lines: ['Bhaiya, 2 rupay ka dhaniya free dena!', 'Rate thoda kam lagao bhaiya!'] },
-  { name: 'Chintu', avatar: '👦🏽', voiceKey: 'chintu', lines: ['Uncle jaldi do, school late ho raha hai!', 'Mummy ne bheja hai uncle!'] },
-  { name: 'Sharma Ji', avatar: '👴🏽', voiceKey: 'sharmaji', lines: ['Beta, badhiya maal dena!', 'Are waah, dukaan chamka di!'] },
-  { name: 'Pinki Didi', avatar: '👩🏽‍🦱', voiceKey: 'pinki', lines: ['Bhaiya fresh packet dena!', 'UPI chalega na bhaiya?'] }
+  { name: 'Raju Bhaiya', voiceKey: 'raju', shirt: '#1976d2', skin: '#c68642', hair: '#1a1a1a', accessory: 'none', lines: ['Bhaiya, jaldi dena!', 'Chutta rakhna bhaiya!', 'Ek number dukaan hai!'] },
+  { name: 'Dhaniya Aunty', voiceKey: 'aunty', shirt: '#e91e63', skin: '#d49a6a', hair: '#1c1412', accessory: 'bindi', lines: ['2 rupay ka dhaniya free dena!', 'Rate thoda kam lagao bhaiya!'] },
+  { name: 'Chintu', voiceKey: 'chintu', shirt: '#43a047', skin: '#d89b65', hair: '#211815', accessory: 'cap', lines: ['Uncle jaldi do, school late hai!', 'Mummy ne bheja hai uncle!'] },
+  { name: 'Sharma Ji', voiceKey: 'sharmaji', shirt: '#fff3e0', skin: '#c98e5b', hair: '#cfd8dc', accessory: 'specs', lines: ['Beta, badhiya maal dena!', 'Waah, dukaan chamka di!'] },
+  { name: 'Pinki Didi', voiceKey: 'pinki', shirt: '#8e24aa', skin: '#dfaa7b', hair: '#1a120f', accessory: 'bindi', lines: ['Bhaiya fresh packet dena!', 'UPI chalega na bhaiya?'] }
 ];
 
 const STAGES = [
-  { minEarned: 0, title: 'Stage 1: Chhoti Gumti' },
-  { minEarned: 500, title: 'Stage 2: Mohalla Kirana' },
-  { minEarned: 3000, title: 'Stage 3: Mini Supermart' },
-  { minEarned: 15000, title: 'Stage 4: Desi Mega Mart' }
+  { min: 0, label: 'Lv 1: Gumti' },
+  { min: 600, label: 'Lv 2: Mohalla' },
+  { min: 3500, label: 'Lv 3: Supermart' },
+  { min: 18000, label: 'Lv 4: Mega Mart' }
 ];
 
-// ================= STATE =================
+// ================= GAME STATE =================
 let state = {
-  cash: 20,
-  totalEarned: 20,
+  cash: 25,
+  totalEarned: 25,
   sales: 0,
   unlocked: ['toffee', 'parle'],
   chhotuLevel: 0,
-  marginLevel: 0,
+  decorLevel: 0,
   soundOn: true,
   lastClaimDay: '',
   lastSaved: Date.now()
 };
 
-let currentCustomer = null;
-let boostEndTime = 0;
-let chhotuTimer = null;
+let adBoostUntil = 0;
 let audioCtx = null;
+let chhotuInterval = null;
 
-// ================= AUDIO & DESI VOICE ENGINE =================
+// 2.5D World Entities
+let customerQueue = [];
+let particles = [];
+let flyingCoins = [];
+let floatingTexts = [];
+let counterBounce = 0;
+let shopkeeperWave = 0;
+let chhotuWorkAnim = 0;
+let timeSec = 0;
+
+// ================= AUDIO & DESI VOICE =================
 function playSFX(type) {
   if (!state.soundOn) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    const now = audioCtx.currentTime;
-
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    const t = audioCtx.currentTime;
     if (type === 'cash') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.exponentialRampToValueAtTime(1480, now + 0.12);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-      osc.start(now); osc.stop(now + 0.18);
-    } else if (type === 'error') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(180, now);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-      osc.start(now); osc.stop(now + 0.15);
-    } else if (type === 'upgrade') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523, now);
-      osc.frequency.setValueAtTime(659, now + 0.08);
-      osc.frequency.setValueAtTime(784, now + 0.16);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-      osc.start(now); osc.stop(now + 0.3);
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(920, t);
+      o.frequency.exponentialRampToValueAtTime(1600, t + 0.11);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.16);
+      o.start(t); o.stop(t + 0.16);
+    } else if (type === 'err') {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(160, t);
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+      o.start(t); o.stop(t + 0.14);
+    } else if (type === 'upg') {
+      o.type = 'sine';
+      o.frequency.setValueAtTime(523, t);
+      o.frequency.setValueAtTime(659, t + 0.08);
+      o.frequency.setValueAtTime(880, t + 0.16);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.32);
+      o.start(t); o.stop(t + 0.32);
     }
   } catch (e) {}
 }
 
-function playDesiVoice(voiceKey, fallbackHindiText) {
+function playDesiVoice(voiceKey, text) {
   if (!state.soundOn) return;
-  // Step 1: Try custom MP3 from audio/ folder (e.g., audio/aunty.mp3)
-  const audio = new Audio(`audio/${voiceKey}.mp3`);
-  audio.volume = 0.9;
-  audio.play().catch(() => {
-    // Step 2: Fallback to Phone's Built-in Hindi Voice (Web Speech API)
+  const a = new Audio(`audio/${voiceKey}.mp3`);
+  a.volume = 0.9;
+  a.play().catch(() => {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-      const msg = new SpeechSynthesisUtterance(fallbackHindiText);
-      msg.lang = 'hi-IN';
-      msg.rate = 1.05;
-      msg.pitch = voiceKey === 'chintu' ? 1.4 : (voiceKey === 'sharmaji' ? 0.85 : 1.05);
-      window.speechSynthesis.speak(msg);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'hi-IN';
+      u.rate = 1.05;
+      u.pitch = voiceKey === 'chintu' ? 1.4 : (voiceKey === 'sharmaji' ? 0.85 : 1.05);
+      window.speechSynthesis.speak(u);
     }
   });
 }
 
-// ================= SAVE / LOAD & OFFLINE EARNINGS =================
-function saveGame() {
-  state.lastSaved = Date.now();
-  localStorage.setItem('apni_kirana_v1', JSON.stringify(state));
-}
-
-function loadGame() {
-  const raw = localStorage.getItem('apni_kirana_v1');
-  if (raw) {
-    try { state = { ...state, ...JSON.parse(raw) }; } catch (e) {}
-  }
-  // Check Offline Earnings (if Chhotu is hired and away > 1 minute)
-  const awaySecs = Math.floor((Date.now() - state.lastSaved) / 1000);
-  if (state.chhotuLevel > 0 && awaySecs >= 60) {
-    const cappedSecs = Math.min(awaySecs, 4 * 3600); // max 4 hours
-    const ratePerMin = state.chhotuLevel * 12 * (1 + state.marginLevel * 0.25);
-    const offlineCash = Math.floor((cappedSecs / 60) * ratePerMin);
-    if (offlineCash > 0) {
-      showModal(
-        '💰',
-        'Chhotu ne Kamai Ki!',
-        `Jab aap bahar the, Chhotu ne dukaan chalakar ₹${offlineCash} kamaye!`,
-        [
-          { text: `₹${offlineCash} Lo`, cls: 'm-btn-secondary', fn: () => { addCash(offlineCash); closeModal(); } },
-          { text: `📺 2x (₹${offlineCash * 2})`, cls: 'm-btn-primary', fn: () => { triggerRewardedAd(() => { addCash(offlineCash * 2); closeModal(); }); } }
-        ]
-      );
-    }
-  }
-}
-
-// ================= CORE GAMEPLAY =================
+// ================= CORE LOGIC =================
 function getMultiplier() {
-  const marginBonus = 1 + (state.marginLevel * 0.25);
-  const adBonus = Date.now() < boostEndTime ? 2 : 1;
-  return marginBonus * adBonus;
+  const decor = 1 + state.decorLevel * 0.25;
+  const ad = Date.now() < adBoostUntil ? 2 : 1;
+  const adminMult = Number(liveConfig.globalMultiplier) || 1;
+  return decor * ad * adminMult;
 }
 
 function getItemPrice(item) {
   return Math.round(item.price * getMultiplier());
 }
 
-function addCash(amount) {
-  state.cash += amount;
-  state.totalEarned += amount;
-  showFloatCash(`+₹${amount}`);
-  updateUI();
+function saveGame() {
+  state.lastSaved = Date.now();
+  localStorage.setItem('apni_kirana_v2', JSON.stringify(state));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem('apni_kirana_v2');
+  if (raw) {
+    try { state = { ...state, ...JSON.parse(raw) }; } catch (e) {}
+  }
+  const awaySec = Math.floor((Date.now() - state.lastSaved) / 1000);
+  if (state.chhotuLevel > 0 && awaySec >= 60) {
+    const capped = Math.min(awaySec, 4 * 3600);
+    const earned = Math.floor((capped / 60) * state.chhotuLevel * 15 * getMultiplier());
+    if (earned > 0) {
+      openModal('💰 Chhotu ne Kamai Ki!', `
+        <div style="text-align:center; padding:8px;">
+          <div style="font-size:46px;">👦🏽💵</div>
+          <p style="font-size:15px; color:#3e2723; margin:8px 0 14px;">Aapke bahar hone par Chhotu ne <b>₹${earned}</b> kamaye!</p>
+          <div style="display:flex; gap:8px;">
+            <button class="buy-3d" style="flex:1; background:#ef6c00; border-color:#ffe082; border-bottom-color:#a33e00;" onclick="claimOffline(${earned})">₹${earned} Lo</button>
+            <button class="buy-3d" style="flex:1;" onclick="claimOfflineAd(${earned * 2})">📺 2x (₹${earned * 2})</button>
+          </div>
+        </div>
+      `);
+    }
+  }
+}
+
+window.claimOffline = (amt) => { addCash(amt, false); closeModal(); };
+window.claimOfflineAd = (amt) => {
+  closeModal();
+  triggerRewardedAd(() => addCash(amt, true));
+};
+
+function addCash(amt, burst = true) {
+  state.cash += amt;
+  state.totalEarned += amt;
+  if (burst) spawnCoinBurst(amt);
+  updateHud();
+  renderTray();
   saveGame();
 }
 
-function showFloatCash(text) {
-  const el = document.createElement('div');
-  el.className = 'float-cash';
-  el.textContent = text;
-  document.getElementById('counterStage').appendChild(el);
-  setTimeout(() => el.remove(), 900);
-}
-
-function spawnCustomer() {
-  const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+function createCustomerEntity(slotIndex) {
+  const tpl = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
   const itemId = state.unlocked[Math.floor(Math.random() * state.unlocked.length)];
   const item = ITEMS.find(i => i.id === itemId);
   const qty = Math.random() < 0.25 ? 2 : 1;
-  const line = cust.lines[Math.floor(Math.random() * cust.lines.length)];
+  const line = tpl.lines[Math.floor(Math.random() * tpl.lines.length)];
+  return {
+    ...tpl,
+    item, qty, line,
+    x: 1.15 + slotIndex * 0.22, // normalized 0..1 width
+    y: 0.84,
+    targetX: 0.48 + slotIndex * 0.24,
+    targetY: 0.80 + slotIndex * 0.04,
+    bobOffset: Math.random() * 6,
+    leaving: false
+  };
+}
 
-  currentCustomer = { ...cust, item, qty, line };
-  renderCustomer();
-
-  // Play Hindi voice ~35% of the time so it stays funny, not annoying
-  if (Math.random() < 0.35) {
-    playDesiVoice(cust.voiceKey, line);
+function ensureQueue() {
+  while (customerQueue.filter(c => !c.leaving).length < 3) {
+    const activeCount = customerQueue.filter(c => !c.leaving).length;
+    customerQueue.push(createCustomerEntity(activeCount));
   }
+  const active = customerQueue.filter(c => !c.leaving);
+  active.forEach((c, idx) => {
+    c.targetX = 0.44 + idx * 0.23;
+    c.targetY = 0.78 + idx * 0.045;
+  });
+  updateDialogueToast();
+  renderTray();
+}
+
+function getFrontCustomer() {
+  return customerQueue.find(c => !c.leaving) || null;
+}
+
+function updateDialogueToast() {
+  const c = getFrontCustomer();
+  if (!c) return;
+  document.getElementById('toastSpeaker').textContent = `${c.name}:`;
+  document.getElementById('toastLine').textContent = `"${c.line}"`;
 }
 
 function serveItem(itemId, byChhotu = false) {
-  if (!currentCustomer) return;
-  if (currentCustomer.item.id === itemId) {
-    const earned = getItemPrice(currentCustomer.item) * currentCustomer.qty;
+  const front = getFrontCustomer();
+  if (!front) return;
+  if (front.item.id === itemId) {
+    const earned = getItemPrice(front.item) * front.qty;
     state.sales += 1;
-    if (!byChhotu) playSFX('cash');
-    addCash(earned);
+    front.leaving = true;
+    front.targetX = -0.25;
+    counterBounce = 1;
+    if (byChhotu) chhotuWorkAnim = 1;
+    else { shopkeeperWave = 1; playSFX('cash'); }
 
-    // Every 8 customers, trigger a funny Desi Event!
-    if (state.sales % 8 === 0) {
-      triggerDesiEvent();
-    } else {
-      spawnCustomer();
+    addCash(earned, true);
+    ensureQueue();
+
+    const next = getFrontCustomer();
+    if (next && Math.random() < 0.32 && !byChhotu) {
+      playDesiVoice(next.voiceKey, next.line);
     }
+
+    if (state.sales % 10 === 0 && !byChhotu) triggerDesiEvent();
   } else if (!byChhotu) {
-    playSFX('error');
+    playSFX('err');
   }
 }
 
-// ================= FUNNY DESI EVENTS =================
 function triggerDesiEvent() {
   if (Math.random() < 0.5) {
-    const udhaarAmt = Math.max(40, Math.round(state.totalEarned * 0.08));
+    const amt = Math.max(50, Math.round(state.totalEarned * 0.08));
     playDesiVoice('sharmaji', 'Beta udhaar likh le, ek tareekh ko pakka de dunga!');
-    showModal(
-      '👴🏽',
-      'Udhaar Wale Sharma Ji!',
-      `"Beta ₹${udhaarAmt} ka samaan udhaar likh le, 1 tareekh ko double tip ke saath dunga!"`,
-      [
-        {
-          text: 'Udhaar Do (Risk)',
-          cls: 'm-btn-primary',
-          fn: () => {
-            closeModal();
-            if (Math.random() < 0.65) {
-              const reward = udhaarAmt * 2;
-              playSFX('upgrade');
-              addCash(reward);
-              alert(`Sharma Ji khush ho gaye! Turant ₹${reward} mil gaye! 🎉`);
-            } else {
-              playSFX('error');
-              alert('Sharma Ji bol kar nikal liye: "Agle mahine pakka beta!" 😅');
-            }
-            spawnCustomer();
-          }
-        },
-        {
-          text: 'Cash Chahiye!',
-          cls: 'm-btn-secondary',
-          fn: () => {
-            closeModal();
-            addCash(Math.round(udhaarAmt * 0.4));
-            spawnCustomer();
-          }
-        }
-      ]
-    );
+    openModal('👴🏽 Udhaar Wale Sharma Ji!', `
+      <div style="text-align:center; padding:6px;">
+        <p style="font-size:15px; color:#3e2723; margin-bottom:14px;">"Beta ₹${amt} ka samaan udhaar de do, 1 tareekh ko double tip ke saath dunga!"</p>
+        <div style="display:flex; gap:8px;">
+          <button class="buy-3d" style="flex:1;" onclick="resolveUdhaar(${amt}, true)">Udhaar Do (2x Risk)</button>
+          <button class="buy-3d" style="flex:1; background:#ef6c00; border-color:#ffe082; border-bottom-color:#9e3c00;" onclick="resolveUdhaar(${amt}, false)">Cash Lo</button>
+        </div>
+      </div>
+    `);
   } else {
     playDesiVoice('aunty', 'Bhaiya do rupay ka dhaniya free de dena!');
-    showModal(
-      '👩🏽',
-      'Free Dhaniya Aunty!',
-      '"Bhaiya sabzi ke saath dhaniya free de do, poore mohalle me aapki tareef karungi!"',
-      [
-        {
-          text: 'Free De Do 🌿',
-          cls: 'm-btn-primary',
-          fn: () => {
-            closeModal();
-            boostEndTime = Math.max(boostEndTime, Date.now()) + 20000;
-            playSFX('upgrade');
-            alert('Aunty khush! 20 second ke liye 2x Kamai Rush shuru! 🔥');
-            spawnCustomer();
-            updateUI();
-          }
-        },
-        {
-          text: 'Mana Karo',
-          cls: 'm-btn-secondary',
-          fn: () => { closeModal(); spawnCustomer(); }
-        }
-      ]
-    );
+    openModal('👩🏽 Free Dhaniya Aunty!', `
+      <div style="text-align:center; padding:6px;">
+        <p style="font-size:15px; color:#3e2723; margin-bottom:14px;">"Dhaniya free de do bhaiya, poore mohalle ko bhejungi aapki dukaan par!"</p>
+        <button class="buy-3d" style="width:100%;" onclick="resolveDhaniya()">🌿 Free De Do (25s 2x Rush!)</button>
+      </div>
+    `);
   }
 }
 
-// ================= ADMOB REWARDED HOOK =================
-// Jab Capacitor AdMob plugin add karenge, tab yahan real AdMob.showRewardVideoAd() aayega
-function triggerRewardedAd(onReward) {
-  showModal('📺', 'Rewarded Ad Chal Raha Hai...', 'Test Mode: 2 second me reward mil jayega...', []);
-  setTimeout(() => {
-    closeModal();
-    playSFX('upgrade');
-    onReward();
-  }, 2000);
-}
-
-// ================= CHHOTU AUTO-HELPER =================
-function setupChhotuLoop() {
-  if (chhotuTimer) clearInterval(chhotuTimer);
-  if (state.chhotuLevel <= 0) return;
-  const speedMs = Math.max(1100, 4500 - state.chhotuLevel * 600);
-  chhotuTimer = setInterval(() => {
-    const modalOpen = document.getElementById('modalOverlay').classList.contains('show');
-    if (!modalOpen && currentCustomer) {
-      serveItem(currentCustomer.item.id, true);
+window.resolveUdhaar = (amt, gave) => {
+  closeModal();
+  if (gave) {
+    if (Math.random() < 0.65) {
+      playSFX('upg');
+      addCash(amt * 2, true);
+      floatingTexts.push({ x: 0.5, y: 0.45, text: `SHARMA JI TIP +₹${amt*2}!`, color: '#ffd600', life: 1.5 });
+    } else {
+      playSFX('err');
+      floatingTexts.push({ x: 0.5, y: 0.45, text: `Agle mahine pakka beta 😅`, color: '#ff5252', life: 1.5 });
     }
-  }, speedMs);
+  } else {
+    addCash(Math.round(amt * 0.4), true);
+  }
+};
+
+window.resolveDhaniya = () => {
+  closeModal();
+  adBoostUntil = Math.max(adBoostUntil, Date.now()) + 25000;
+  playSFX('upg');
+  floatingTexts.push({ x: 0.5, y: 0.45, text: `🔥 MOHALLA RUSH 2x!`, color: '#76ff03', life: 1.5 });
+};
+
+function triggerRewardedAd(onReward) {
+  if (!liveConfig.adsEnabled) { onReward(); return; }
+  openModal('📺 Rewarded Ad', `
+    <div style="text-align:center; padding:16px;">
+      <div style="font-size:40px;">🎬</div>
+      <p style="font-size:15px; color:#3e2723; margin-top:8px;">Test Ad chal raha hai... 2 second me inaam milega!</p>
+    </div>
+  `);
+  setTimeout(() => { closeModal(); playSFX('upg'); onReward(); }, 2000);
 }
 
-// ================= RENDERING UI =================
-function renderCustomer() {
-  if (!currentCustomer) return;
-  document.getElementById('custAvatar').textContent = currentCustomer.avatar;
-  document.getElementById('custName').textContent = currentCustomer.name;
-  document.getElementById('custDialogue').textContent = `"${currentCustomer.line}"`;
-  document.getElementById('orderTag').textContent = `${currentCustomer.item.emoji} ${currentCustomer.item.name} x${currentCustomer.qty}`;
-  renderShelf();
+function setupChhotu() {
+  if (chhotuInterval) clearInterval(chhotuInterval);
+  if (state.chhotuLevel <= 0) return;
+  const ms = Math.max(950, 4200 - state.chhotuLevel * 550);
+  chhotuInterval = setInterval(() => {
+    const modalOpen = document.getElementById('modalBackdrop').classList.contains('show');
+    const front = getFrontCustomer();
+    if (!modalOpen && !liveConfig.maintenanceMode && front && Math.abs(front.x - front.targetX) < 0.08) {
+      serveItem(front.item.id, true);
+    }
+  }, ms);
 }
 
-function renderShelf() {
-  const grid = document.getElementById('shelfGrid');
+// ================= HUD & TRAY RENDER =================
+function updateHud() {
+  document.getElementById('cashHud').textContent = state.cash.toLocaleString('en-IN');
+  document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+  document.getElementById('multBadge').textContent = `${getMultiplier().toFixed(1)}x`;
+
+  let stageIdx = 0;
+  STAGES.forEach((s, i) => { if (state.totalEarned >= s.min) stageIdx = i; });
+  document.getElementById('stageTag').textContent = STAGES[stageIdx].label;
+
+  const nextStage = STAGES[stageIdx + 1];
+  const pct = nextStage
+    ? Math.min(100, Math.max(8, ((state.totalEarned - STAGES[stageIdx].min) / (nextStage.min - STAGES[stageIdx].min)) * 100))
+    : 100;
+  document.getElementById('xpFill').style.width = `${pct}%`;
+}
+
+function renderTray() {
+  const grid = document.getElementById('trayGrid');
+  const front = getFrontCustomer();
   grid.innerHTML = '';
   ITEMS.forEach(item => {
     const unlocked = state.unlocked.includes(item.id);
-    const isNeeded = currentCustomer && currentCustomer.item.id === item.id;
-    const card = document.createElement('div');
-    card.className = `item-card ${!unlocked ? 'locked' : ''} ${isNeeded ? 'needed' : ''}`;
-    card.innerHTML = `
-      <div class="item-emoji">${item.emoji}</div>
-      <div class="item-info">
-        <div class="item-name">${item.name}</div>
-        <div class="item-price">${unlocked ? '₹' + getItemPrice(item) : '🔒 ₹' + item.unlockCost}</div>
-      </div>
+    const needed = unlocked && front && front.item.id === item.id;
+    const btn = document.createElement('button');
+    btn.className = `prod-btn ${!unlocked ? 'locked' : ''} ${needed ? 'needed' : ''}`;
+    btn.innerHTML = `
+      <span class="order-arrow">TAP!</span>
+      <div class="prod-svg">${ITEM_SVGS[item.id]}</div>
+      <div class="prod-name">${item.name}</div>
+      <div class="prod-price">${unlocked ? '₹' + getItemPrice(item) : '🔒₹' + item.unlockCost}</div>
     `;
-    card.onclick = () => {
+    btn.onclick = () => {
       if (unlocked) serveItem(item.id);
-      else switchTab('tab-upgrades');
+      else openUpgradesModal();
     };
-    grid.appendChild(card);
+    grid.appendChild(btn);
   });
 }
 
-function renderUpgrades() {
-  const chhotuCost = Math.round(120 * Math.pow(2.1, state.chhotuLevel));
-  const marginCost = Math.round(100 * Math.pow(2.0, state.marginLevel));
+// ================= MODALS =================
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('show'); }
 
-  document.getElementById('staffUpgrades').innerHTML = `
-    <div class="upgrade-card">
+function openUpgradesModal() {
+  const chhotuCost = Math.round(120 * Math.pow(2.1, state.chhotuLevel));
+  const decorCost = Math.round(100 * Math.pow(2.0, state.decorLevel));
+  let html = `
+    <div class="upg-row">
       <div>
-        <div class="upg-title">👦 Chhotu Helper (Lv ${state.chhotuLevel})</div>
-        <div class="upg-desc">Auto-serve karega + Offline kamai dega</div>
+        <div class="upg-name">👦🏽 Chhotu Helper (Lv ${state.chhotuLevel})</div>
+        <div class="upg-sub">Counter par auto-serve karega + Offline kamai</div>
       </div>
-      <button class="buy-btn" ${state.cash < chhotuCost ? 'disabled' : ''} onclick="buyChhotu(${chhotuCost})">₹${chhotuCost}</button>
+      <button class="buy-3d" ${state.cash < chhotuCost ? 'disabled' : ''} onclick="buyStaff('chhotu', ${chhotuCost})">₹${chhotuCost}</button>
     </div>
-    <div class="upgrade-card" style="margin-top:8px;">
+    <div class="upg-row">
       <div>
-        <div class="upg-title">📈 Dukaan Sajawat (Lv ${state.marginLevel})</div>
-        <div class="upg-desc">Har item par +25% zyada munafa</div>
+        <div class="upg-name">✨ Dukaan Sajawat (Lv ${state.decorLevel})</div>
+        <div class="upg-sub">Jhalar lights + har bikri par +25% munafa</div>
       </div>
-      <button class="buy-btn" ${state.cash < marginCost ? 'disabled' : ''} onclick="buyMargin(${marginCost})">₹${marginCost}</button>
+      <button class="buy-3d" ${state.cash < decorCost ? 'disabled' : ''} onclick="buyStaff('decor', ${decorCost})">₹${decorCost}</button>
     </div>
   `;
-
-  const unlocksDiv = document.getElementById('itemUnlocks');
-  unlocksDiv.innerHTML = '';
-  const lockedItems = ITEMS.filter(i => !state.unlocked.includes(i.id));
-  if (lockedItems.length === 0) {
-    unlocksDiv.innerHTML = '<div class="upgrade-card">🎉 Sabhi Desi items unlock ho chuke hain!</div>';
-  } else {
-    lockedItems.forEach(item => {
-      unlocksDiv.innerHTML += `
-        <div class="upgrade-card" style="margin-bottom:8px;">
-          <div>
-            <div class="upg-title">${item.emoji} ${item.name}</div>
-            <div class="upg-desc">Base Price: ₹${item.price}</div>
+  const locked = ITEMS.filter(i => !state.unlocked.includes(i.id));
+  if (locked.length) {
+    html += `<div style="font-size:13px; font-weight:800; color:#5d4037; margin-top:4px;">🔓 Naya Samaan Shelf Par Lagao</div>`;
+    locked.forEach(item => {
+      html += `
+        <div class="upg-row">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:32px; height:32px;">${ITEM_SVGS[item.id]}</div>
+            <div>
+              <div class="upg-name">${item.name}</div>
+              <div class="upg-sub">Base Price: ₹${item.price}</div>
+            </div>
           </div>
-          <button class="buy-btn" ${state.cash < item.unlockCost ? 'disabled' : ''} onclick="unlockItem('${item.id}')">₹${item.unlockCost}</button>
+          <button class="buy-3d" ${state.cash < item.unlockCost ? 'disabled' : ''} onclick="unlockProd('${item.id}')">₹${item.unlockCost}</button>
         </div>
       `;
     });
   }
+  openModal('⬆️ Dukaan Upgrades', html);
 }
 
-function buyChhotu(cost) {
+window.buyStaff = (type, cost) => {
   if (state.cash < cost) return;
   state.cash -= cost;
-  state.chhotuLevel += 1;
-  playSFX('upgrade');
-  setupChhotuLoop();
-  updateUI();
-  saveGame();
-}
+  if (type === 'chhotu') { state.chhotuLevel++; setupChhotu(); }
+  else state.decorLevel++;
+  playSFX('upg');
+  updateHud(); saveGame(); openUpgradesModal();
+};
 
-function buyMargin(cost) {
-  if (state.cash < cost) return;
-  state.cash -= cost;
-  state.marginLevel += 1;
-  playSFX('upgrade');
-  updateUI();
-  saveGame();
-}
-
-function unlockItem(id) {
+window.unlockProd = (id) => {
   const item = ITEMS.find(i => i.id === id);
   if (!item || state.cash < item.unlockCost) return;
   state.cash -= item.unlockCost;
   state.unlocked.push(id);
-  playSFX('upgrade');
-  updateUI();
-  saveGame();
-}
+  playSFX('upg');
+  updateHud(); renderTray(); saveGame(); openUpgradesModal();
+};
 
-function updateUI() {
-  document.getElementById('cashDisplay').textContent = `₹${state.cash.toLocaleString('en-IN')}`;
-  document.getElementById('salesCount').textContent = `Aaj ki Bikri: ${state.sales}`;
-  document.getElementById('chhotuStatus').textContent = state.chhotuLevel > 0 ? `👦 Chhotu Lv ${state.chhotuLevel} (Active)` : '👦 Chhotu: Nahi Hired';
-  document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
-  document.getElementById('statsText').textContent = `Kul Kamai: ₹${state.totalEarned.toLocaleString('en-IN')} | Total Customers: ${state.sales}`;
-
-  let currentStage = STAGES[0].title;
-  STAGES.forEach(s => { if (state.totalEarned >= s.minEarned) currentStage = s.title; });
-  document.getElementById('shopStage').textContent = currentStage;
-
-  // Daily Claim check
+function openBonusModal() {
   const today = new Date().toDateString();
-  const claimBtn = document.getElementById('dailyClaimBtn');
-  if (state.lastClaimDay === today) {
-    claimBtn.disabled = true;
-    claimBtn.textContent = '✅ Aaj ka Bonus Mil Gaya';
-  } else {
-    claimBtn.disabled = false;
-    claimBtn.textContent = '🎁 ₹150 Daily Bonus Lo';
-  }
-
-  renderShelf();
-  renderUpgrades();
+  const claimed = state.lastClaimDay === today;
+  const bonusAmt = Number(liveConfig.dailyBonusAmount) || 200;
+  openModal('🎁 Daily Bonus & Report', `
+    <div class="upg-row" style="flex-direction:column; text-align:center;">
+      <div style="font-size:38px;">🎁</div>
+      <div class="upg-name">Daily Login Inaam</div>
+      <div class="upg-sub">Roz aao aur ₹${bonusAmt} free cash pao!</div>
+      <button class="buy-3d" style="width:100%; margin-top:6px;" ${claimed ? 'disabled' : ''} onclick="claimDaily(${bonusAmt})">
+        ${claimed ? '✅ Aaj ka Bonus Le Liya' : `₹${bonusAmt} Claim Karo`}
+      </button>
+    </div>
+    <div class="upg-row" style="flex-direction:column; text-align:center;">
+      <div class="upg-name">📊 Dukaan Hisaab-Kitaab</div>
+      <div class="upg-sub">Kul Kamai: ₹${state.totalEarned.toLocaleString('en-IN')} | Total Customers: ${state.sales}</div>
+      <button class="buy-3d" style="width:100%; margin-top:6px; background:#c62828; border-color:#ef9a9a; border-bottom-color:#7f0000;" onclick="resetAll()">Progress Reset Karo</button>
+    </div>
+  `);
 }
 
-function showModal(emoji, title, text, buttons) {
-  document.getElementById('modalEmoji').textContent = emoji;
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalText').textContent = text;
-  const actions = document.getElementById('modalActions');
-  actions.innerHTML = '';
-  buttons.forEach(b => {
-    const btn = document.createElement('button');
-    btn.className = `m-btn ${b.cls}`;
-    btn.textContent = b.text;
-    btn.onclick = b.fn;
-    actions.appendChild(btn);
-  });
-  document.getElementById('modalOverlay').classList.add('show');
-}
-function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
-
-function switchTab(tabId) {
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
-  document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
-}
-
-// ================= EVENTS & TIMERS =================
-document.querySelectorAll('.nav-btn').forEach(btn => {
-  btn.onclick = () => switchTab(btn.dataset.tab);
-});
-
-document.getElementById('soundBtn').onclick = () => {
-  state.soundOn = !state.soundOn;
-  updateUI();
-  saveGame();
+window.claimDaily = (amt) => {
+  state.lastClaimDay = new Date().toDateString();
+  playSFX('upg');
+  addCash(amt, true);
+  openBonusModal();
 };
-
-document.getElementById('boostAdBtn').onclick = () => {
-  triggerRewardedAd(() => {
-    boostEndTime = Date.now() + 60000;
-    updateUI();
-  });
-};
-
-document.getElementById('dailyClaimBtn').onclick = () => {
-  const today = new Date().toDateString();
-  if (state.lastClaimDay === today) return;
-  state.lastClaimDay = today;
-  playSFX('upgrade');
-  addCash(150);
-};
-
-document.getElementById('resetBtn').onclick = () => {
-  if (confirm('Kya pakka poora game reset karna hai?')) {
-    localStorage.removeItem('apni_kirana_v1');
+window.resetAll = () => {
+  if (confirm('Pakka game reset karna hai?')) {
+    localStorage.removeItem('apni_kirana_v2');
     location.reload();
   }
 };
 
-// Boost countdown timer
-setInterval(() => {
-  const rem = Math.ceil((boostEndTime - Date.now()) / 1000);
-  const statusEl = document.getElementById('boostStatus');
-  const btnEl = document.getElementById('boostAdBtn');
-  if (rem > 0) {
-    statusEl.textContent = `🔥 2x KAMAI ACTIVE (${rem}s)`;
-    btnEl.classList.add('active');
-  } else {
-    statusEl.textContent = `💰 Normal Kamai (${(1 + state.marginLevel * 0.25).toFixed(2)}x)`;
-    btnEl.classList.remove('active');
+// ================= 2.5D CANVAS RENDERING ENGINE =================
+const canvas = document.getElementById('shopCanvas');
+const ctx = canvas.getContext('2d');
+let W = 360, H = 400;
+
+function resizeCanvas() {
+  const rect = document.getElementById('stageWrap').getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = rect.width;
+  H = rect.height;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+
+function spawnCoinBurst(amt) {
+  for (let i = 0; i < 6; i++) {
+    flyingCoins.push({
+      x: W * 0.45 + (Math.random() - 0.5) * 40,
+      y: H * 0.62,
+      tx: W * 0.80,
+      ty: 28,
+      p: 0,
+      delay: i * 0.05
+    });
   }
+  for (let i = 0; i < 10; i++) {
+    particles.push({
+      x: W * 0.46, y: H * 0.62,
+      vx: (Math.random() - 0.5) * 140,
+      vy: -60 - Math.random() * 110,
+      color: i % 2 ? '#ffd600' : '#76ff03',
+      size: 3 + Math.random() * 3,
+      life: 0.7
+    });
+  }
+  floatingTexts.push({ x: 0.46, y: 0.56, text: `+₹${amt}`, color: '#76ff03', life: 1.0 });
+}
+
+function drawRoundedRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function draw25DShelf(x, y, w, h, itemsSubset) {
+  // 2.5D side depth shadow
+  ctx.fillStyle = '#4e2c14';
+  ctx.fillRect(x + 6, y + 6, w, h);
+  // Shelf Back
+  ctx.fillStyle = '#6d3f1d';
+  ctx.fillRect(x, y, w, h);
+  // Shelf Frame
+  ctx.strokeStyle = '#a1622d';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x, y, w, h);
+
+  // Middle wooden plank (2.5D thickness)
+  const midY = y + h * 0.52;
+  ctx.fillStyle = '#b9773f';
+  ctx.fillRect(x, midY, w, 6);
+  ctx.fillStyle = '#4e2c14';
+  ctx.fillRect(x, midY + 6, w, 4);
+
+  // Draw miniature colorful 2.5D product boxes if unlocked
+  itemsSubset.forEach((itemId, idx) => {
+    const unlocked = state.unlocked.includes(itemId);
+    const item = ITEMS.find(i => i.id === itemId);
+    const row = idx < 2 ? 0 : 1;
+    const col = idx % 2;
+    const bx = x + 12 + col * (w * 0.44);
+    const by = row === 0 ? y + 12 : midY + 12;
+    const bw = w * 0.34;
+    const bh = h * 0.32;
+
+    if (unlocked) {
+      // 3D Packet
+      ctx.fillStyle = item.color;
+      drawRoundedRect(bx, by, bw, bh, 4);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(bx + 3, by + 3, bw - 6, bh * 0.32);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(bx + bw - 5, by, 5, bh);
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(bx, by + bh - 6, bw, 6);
+    }
+  });
+}
+
+function drawCharacter25D(x, y, scale, cfg, isWalking, isBehindCounter = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  const bob = isWalking ? Math.abs(Math.sin(timeSec * 10 + cfg.bobOffset)) * 5 : Math.sin(timeSec * 3 + (cfg.bobOffset || 0)) * 2;
+
+  // Ground shadow
+  if (!isBehindCounter) {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    const legSwing = isWalking ? Math.sin(timeSec * 10 + cfg.bobOffset) * 7 : 0;
+    ctx.fillStyle = '#37474f';
+    drawRoundedRect(-11, -14 + legSwing * 0.4, 9, 20, 4); ctx.fill();
+    drawRoundedRect(2, -14 - legSwing * 0.4, 9, 20, 4); ctx.fill();
+  }
+
+  ctx.translate(0, -bob);
+
+  // 2.5D Torso (Kurta/Shirt)
+  ctx.fillStyle = cfg.shirt;
+  drawRoundedRect(-18, -46, 36, 36, 12);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Collar / Scarf highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(-14, -44, 10, 30);
+
+  // Arms
+  const waveAngle = cfg.wave ? -Math.sin(cfg.wave * Math.PI) * 18 : 0;
+  ctx.fillStyle = cfg.shirt;
+  drawRoundedRect(-25, -42, 9, 24, 5); ctx.fill();
+  drawRoundedRect(16, -42 + waveAngle, 9, 24, 5); ctx.fill();
+
+  // Head
+  ctx.fillStyle = cfg.skin;
+  ctx.beginPath();
+  ctx.arc(0, -60, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+  ctx.stroke();
+
+  // Hair
+  ctx.fillStyle = cfg.hair;
+  ctx.beginPath();
+  ctx.arc(0, -64, 17, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes & Smile
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-6, -60, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, -60, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5d2900';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, -55, 4.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+  // Desi Accessories
+  if (cfg.accessory === 'bindi') {
+    ctx.fillStyle = '#d50000';
+    ctx.beginPath(); ctx.arc(0, -64, 2.2, 0, Math.PI * 2); ctx.fill();
+  } else if (cfg.accessory === 'specs') {
+    ctx.strokeStyle = '#37474f'; ctx.lineWidth = 1.8;
+    ctx.strokeRect(-11, -64, 9, 6);
+    ctx.strokeRect(2, -64, 9, 6);
+    ctx.beginPath(); ctx.moveTo(-2, -61); ctx.lineTo(2, -61); ctx.stroke();
+  } else if (cfg.accessory === 'cap') {
+    ctx.fillStyle = '#ff5722';
+    ctx.beginPath(); ctx.arc(0, -67, 17, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-17, -69, 38, 5);
+  }
+
+  ctx.restore();
+}
+
+function drawOrderBubble(cx, cy, customer) {
+  const bw = 114, bh = 44;
+  const bx = Math.max(10, Math.min(W - bw - 10, cx - bw / 2));
+  const by = cy - 118;
+
+  // Drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  drawRoundedRect(bx + 3, by + 4, bw, bh, 14); ctx.fill();
+
+  // Glossy White Bubble
+  ctx.fillStyle = '#ffffff';
+  drawRoundedRect(bx, by, bw, bh, 14); ctx.fill();
+  ctx.strokeStyle = '#ff6f00';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Pointer triangle
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(cx - 7, by + bh - 2);
+  ctx.lineTo(cx + 7, by + bh - 2);
+  ctx.lineTo(cx, by + bh + 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Colored item badge + text
+  ctx.fillStyle = customer.item.color;
+  drawRoundedRect(bx + 8, by + 8, 28, 28, 7); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = '800 13px "Baloo 2", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(customer.item.name[0], bx + 22, by + 27);
+
+  ctx.fillStyle = '#3e2723';
+  ctx.font = '800 13px "Baloo 2", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(customer.item.name, bx + 42, by + 21);
+  ctx.fillStyle = '#e65100';
+  ctx.font = '800 14px "Baloo 2", sans-serif';
+  ctx.fillText(`x${customer.qty}  (₹${getItemPrice(customer.item) * customer.qty})`, bx + 42, by + 37);
+}
+
+let lastFrame = performance.now();
+function renderLoop(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  timeSec += dt;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Back Wall (Warm Kirana Cream + Wood Wainscot)
+  const wallH = H * 0.60;
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, wallH);
+  wallGrad.addColorStop(0, '#ffd8a8');
+  wallGrad.addColorStop(1, '#f4bc7a');
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, W, wallH);
+
+  // Side perspective wall panels (2.5D room depth)
+  ctx.fillStyle = 'rgba(139, 69, 19, 0.14)';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.08, H * 0.16); ctx.lineTo(W * 0.08, wallH); ctx.lineTo(0, H * 0.72); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W * 0.92, H * 0.16); ctx.lineTo(W * 0.92, wallH); ctx.lineTo(W, H * 0.72); ctx.closePath(); ctx.fill();
+
+  // 2. Perspective Checkered Kirana Floor (2.5D Depth!)
+  ctx.fillStyle = '#d9a066';
+  ctx.fillRect(0, wallH, W, H - wallH);
+  const rows = 5, cols = 8;
+  for (let r = 0; r < rows; r++) {
+    const y1 = wallH + (r / rows) * (H - wallH);
+    const y2 = wallH + ((r + 1) / rows) * (H - wallH);
+    for (let c = 0; c < cols; c++) {
+      if ((r + c) % 2 === 0) {
+        ctx.fillStyle = '#ecc293';
+        const spread1 = 1 + (r / rows) * 0.35;
+        const spread2 = 1 + ((r + 1) / rows) * 0.35;
+        const x1a = W / 2 + ((c - cols / 2) / cols) * W * spread1;
+        const x1b = W / 2 + ((c + 1 - cols / 2) / cols) * W * spread1;
+        const x2a = W / 2 + ((c - cols / 2) / cols) * W * spread2;
+        const x2b = W / 2 + ((c + 1 - cols / 2) / cols) * W * spread2;
+        ctx.beginPath();
+        ctx.moveTo(x1a, y1); ctx.lineTo(x1b, y1); ctx.lineTo(x2b, y2); ctx.lineTo(x2a, y2);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+
+  // Welcome Mat near bottom entrance
+  ctx.fillStyle = '#c62828';
+  drawRoundedRect(W * 0.62, H * 0.89, W * 0.28, 16, 4); ctx.fill();
+  ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // 3. Red & White 2.5D Shop Awning Roof (Top)
+  const awningY = H * 0.12;
+  const stripeW = W / 10;
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#d83121' : '#fff5e6';
+    ctx.beginPath();
+    ctx.moveTo(i * stripeW, 0);
+    ctx.lineTo((i + 1) * stripeW, 0);
+    ctx.lineTo((i + 1) * stripeW, awningY);
+    ctx.arc(i * stripeW + stripeW / 2, awningY, stripeW / 2, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 4. Festival / Decor Marigold Toran & Fairy Lights
+  if (state.decorLevel > 0 || liveConfig.festivalMode) {
+    ctx.strokeStyle = '#2e7d32';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.08, awningY + 12);
+    ctx.quadraticCurveTo(W * 0.5, awningY + 34, W * 0.92, awningY + 12);
+    ctx.stroke();
+    for (let i = 1; i <= 11; i++) {
+      const t = i / 12;
+      const lx = W * (0.08 + 0.84 * t);
+      const ly = awningY + 12 + Math.sin(t * Math.PI) * 14;
+      const glow = Math.sin(timeSec * 6 + i) > 0;
+      ctx.fillStyle = i % 2 === 0 ? (glow ? '#ffeb3b' : '#ff9800') : (glow ? '#ff5722' : '#ffd54f');
+      ctx.beginPath(); ctx.arc(lx, ly, liveConfig.festivalMode ? 5.5 : 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // 5. Back Shelves (2.5D) + Cold Drink Fridge
+  draw25DShelf(W * 0.09, H * 0.24, W * 0.32, H * 0.27, ['toffee', 'parle', 'chips', 'maggi']);
+  draw25DShelf(W * 0.44, H * 0.24, W * 0.27, H * 0.27, ['chai', 'oil']);
+
+  // 2.5D Cold Drink Fridge (Right Corner)
+  const fx = W * 0.74, fy = H * 0.22, fw = W * 0.18, fh = H * 0.35;
+  const fridgeOn = state.unlocked.includes('colddrink');
+  ctx.fillStyle = '#b71c1c';
+  drawRoundedRect(fx, fy, fw, fh, 6); ctx.fill();
+  ctx.fillStyle = fridgeOn ? '#b3e5fc' : '#455a64';
+  drawRoundedRect(fx + 5, fy + 16, fw - 10, fh - 26, 4); ctx.fill();
+  if (fridgeOn) {
+    ctx.fillStyle = '#e53935';
+    for (let b = 0; b < 3; b++) ctx.fillRect(fx + 9 + b * 12, fy + 28, 7, 16);
+    ctx.fillStyle = '#43a047';
+    for (let b = 0; b < 3; b++) ctx.fillRect(fx + 9 + b * 12, fy + 52, 7, 16);
+  }
+
+  // Atta Sacks on floor if unlocked
+  if (state.unlocked.includes('atta')) {
+    ctx.fillStyle = '#d7ccc8';
+    drawRoundedRect(W * 0.05, H * 0.52, 34, 24, 8); ctx.fill();
+    ctx.strokeStyle = '#6d4c41'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // 6. Shopkeeper & Chhotu behind Counter
+  if (shopkeeperWave > 0) shopkeeperWave = Math.max(0, shopkeeperWave - dt * 2.5);
+  if (chhotuWorkAnim > 0) chhotuWorkAnim = Math.max(0, chhotuWorkAnim - dt * 2.5);
+
+  drawCharacter25D(W * 0.42, H * 0.61, 0.92, {
+    shirt: '#ff7043', skin: '#c68642', hair: '#1a1a1a', accessory: 'none', wave: shopkeeperWave
+  }, false, true);
+
+  if (state.chhotuLevel > 0) {
+    drawCharacter25D(W * 0.62, H * 0.61, 0.76, {
+      shirt: '#29b6f6', skin: '#d49a6a', hair: '#1a1a1a', accessory: 'cap', wave: chhotuWorkAnim
+    }, chhotuWorkAnim > 0, true);
+  }
+
+  // 7. 2.5D Wooden Kirana Counter (Foreground)
+  if (counterBounce > 0) counterBounce = Math.max(0, counterBounce - dt * 4);
+  const cY = H * 0.56 - Math.sin(counterBounce * Math.PI) * 4;
+  const cX = W * 0.14, cW = W * 0.66, cH = H * 0.14;
+  // Counter Shadow on floor
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(cX + 6, cY + cH, cW, 10);
+  // Counter Front Panel
+  ctx.fillStyle = '#794420';
+  drawRoundedRect(cX, cY + 12, cW, cH - 10, 6); ctx.fill();
+  ctx.strokeStyle = '#4a260e'; ctx.lineWidth = 2.5; ctx.stroke();
+  // Counter Sign Strip
+  ctx.fillStyle = '#ffb300';
+  ctx.fillRect(cX + 10, cY + 24, cW - 20, 14);
+  ctx.fillStyle = '#4e260c';
+  ctx.font = '800 10px "Baloo 2", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('★ SHUDH DESI KIRANA ★', cX + cW / 2, cY + 35);
+  // Counter Top Surface (2.5D perspective slab)
+  ctx.fillStyle = '#c98a4b';
+  ctx.beginPath();
+  ctx.moveTo(cX - 6, cY + 14);
+  ctx.lineTo(cX + 6, cY);
+  ctx.lineTo(cX + cW - 6, cY);
+  ctx.lineTo(cX + cW + 6, cY + 14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#5d3212'; ctx.stroke();
+
+  // Cash Galla (Register) on Counter
+  ctx.fillStyle = '#37474f';
+  drawRoundedRect(cX + cW - 44, cY - 12, 30, 20, 4); ctx.fill();
+  ctx.fillStyle = '#76ff03';
+  ctx.fillRect(cX + cW - 39, cY - 8, 20, 6);
+
+  // 8. Update & Draw Animated Customer Queue
+  customerQueue.forEach(c => {
+    const dx = c.targetX - c.x;
+    const dy = c.targetY - c.y;
+    const dist = Math.hypot(dx, dy);
+    const walking = dist > 0.01;
+    if (walking) {
+      const speed = c.leaving ? 1.15 : 0.72;
+      c.x += (dx / dist) * Math.min(dist, speed * dt);
+      c.y += (dy / dist) * Math.min(dist, speed * dt);
+    }
+    drawCharacter25D(c.x * W, c.y * H, 1.0, c, walking, false);
+  });
+  customerQueue = customerQueue.filter(c => !(c.leaving && c.x < -0.18));
+
+  // Draw Order Bubble for front customer
+  const front = getFrontCustomer();
+  if (front && Math.abs(front.x - front.targetX) < 0.14) {
+    drawOrderBubble(front.x * W, front.y * H, front);
+  }
+
+  // 9. Festival Confetti (if Admin turns Festival Mode ON)
+  if (liveConfig.festivalMode && Math.random() < 0.25) {
+    particles.push({
+      x: Math.random() * W, y: awningY,
+      vx: (Math.random() - 0.5) * 40, vy: 50 + Math.random() * 50,
+      color: ['#ffeb3b', '#ff4081', '#00e676', '#ff9100'][Math.floor(Math.random() * 4)],
+      size: 4, life: 2.2
+    });
+  }
+
+  // 10. Particles, Flying Coins & Floating Text
+  particles.forEach(p => {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt;
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
+  ctx.globalAlpha = 1;
+  particles = particles.filter(p => p.life > 0);
+
+  flyingCoins.forEach(fc => {
+    if (fc.delay > 0) { fc.delay -= dt; return; }
+    fc.p += dt * 2.2;
+    const t = Math.min(1, fc.p);
+    const cx = fc.x + (fc.tx - fc.x) * t;
+    const cy = fc.y + (fc.ty - fc.y) * t - Math.sin(t * Math.PI) * 60;
+    ctx.fillStyle = '#ffd600';
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e65100'; ctx.lineWidth = 2; ctx.stroke();
+  });
+  flyingCoins = flyingCoins.filter(fc => fc.p < 1);
+
+  floatingTexts.forEach(ft => {
+    ft.y -= dt * 0.12; ft.life -= dt;
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.font = '800 20px "Baloo 2", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#1b0f0a';
+    ctx.strokeText(ft.text, ft.x * W, ft.y * H);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x * W, ft.y * H);
+  });
+  ctx.globalAlpha = 1;
+  floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+  requestAnimationFrame(renderLoop);
+}
+
+// ================= BUTTON WIRING =================
+document.getElementById('soundBtn').onclick = () => { state.soundOn = !state.soundOn; updateHud(); saveGame(); };
+document.getElementById('openUpgBtn').onclick = openUpgradesModal;
+document.getElementById('openBonusBtn').onclick = openBonusModal;
+document.getElementById('modalCloseBtn').onclick = closeModal;
+document.getElementById('boostBtn').onclick = () => {
+  triggerRewardedAd(() => {
+    adBoostUntil = Date.now() + 60000;
+    updateHud();
+  });
+};
+
+setInterval(() => {
+  const rem = Math.ceil((adBoostUntil - Date.now()) / 1000);
+  const btn = document.getElementById('boostBtn');
+  if (rem > 0) {
+    btn.textContent = `🔥 2x (${rem}s)`;
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '📺 2x BOOST';
+    btn.classList.remove('active');
+  }
+  updateHud();
 }, 500);
 
 // Init
+resizeCanvas();
 loadGame();
-setupChhotuLoop();
-spawnCustomer();
-updateUI();
+setupChhotu();
+ensureQueue();
+updateHud();
+fetchLiveConfig();
+setInterval(fetchLiveConfig, 15000);
+requestAnimationFrame(renderLoop);
 </script>
 </body>
 </html>
-
