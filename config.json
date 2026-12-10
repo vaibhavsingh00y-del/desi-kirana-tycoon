@@ -1,10 +1,10 @@
 {
   "shopTitle": "Apni Kirana Dukaan",
-  "announcement": "🔥 Nayi Dukaan Khul Gayi Hai!",
-  "globalMultiplier": 2,
+  "announcement": "VAIBHAV×ADITYA×VISHESH",
+  "globalMultiplier": 1,
   "festivalMode": true,
-  "dailyBonusAmount": 200,
+  "dailyBonusAmount": 100,
   "adsEnabled": true,
-  "maintenanceMode": true,
+  "maintenanceMode": false,
   "maintenanceMessage": "Dukaan me naya maal aa raha hai! 10 minute baad aayein."
 }
